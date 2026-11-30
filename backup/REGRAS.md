@@ -11,7 +11,7 @@ Usuário: Bruno (português, app mobile do Claude, fuso America/Sao_Paulo). Regi
 - Meta 2.450 kcal. Janela de 15 h a partir do primeiro registro do dia; esperado = 450 kcal no primeiro registro + 133,33 kcal/h.
 - Se a janela for encurtada (ex.: 25/11 termina às 03:00), o ritmo é redistribuído: (2450 − 450) / horas da janela (25/11: 11h26 → 175 kcal/h).
 - O dia só fecha quando o usuário disser. Registros após a meia-noite pertencem ao dia aberto. Um "Bom dia" no dia seguinte fecha o dia anterior automaticamente, sem pedir confirmação (instrução do usuário em 28/11): fechar, mostrar o resumo do dia e já abrir o novo dia.
-- Gasto 2.800 kcal/dia nos gráficos de saldo; 7.700 kcal ≈ 1 kg de gordura.
+- Gasto 2.700 kcal/dia nos gráficos de saldo (alterado de 2.800 em 30/11/2026, vale para todos os dias); 7.700 kcal ≈ 1 kg de gordura.
 
 ## FF (Fullness Factor)
 FF = 0,6167 + 41,67·kcal^−0,7 + 0,05·proteína + fibra³/1620 − gordura³/138000 (por 100 g; kcal ≥ 30, proteína ≤ 30, fibra ≤ 12, gordura ≤ 50; limitar a 0,5–5).
