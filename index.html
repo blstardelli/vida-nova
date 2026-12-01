@@ -11,6 +11,9 @@
 :root[data-theme=light]{--bg:#fcfcfb;--panel:#fff;--fg:#0b0b0b;--muted:#52514e;--line:#e1e0db;--grid:#e6e5e1;--blue:#2a78d6;--red:#e34948;--orange:#eb6834;--green:#1baf7a;--mutedbar:#c9c8c3;--purple:#8a55cf}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 #tema{white-space:nowrap;margin-top:4px}
+.topbtns{display:flex;gap:8px;margin-top:4px}
+a.btnlink{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);text-decoration:none;white-space:nowrap}
+.topbtns #tema{margin-top:0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
 .wrap{max-width:900px;margin:0 auto;padding:20px 16px 40px}
@@ -43,7 +46,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 </head>
 <body>
 <div class="wrap">
-<div class="top"><h1>Raio-X de Bruno</h1><button id="tema" type="button" aria-label="Mudar tema"></button></div>
+<div class="top"><h1>Raio-X de Bruno</h1><div class="topbtns"><a class="btnlink" href="https://blstardelli.github.io/vida-nova/peso.html">Peso</a><button id="tema" type="button" aria-label="Mudar tema"></button></div></div>
 <p class="sub" id="frase">—</p>
 <section class="card filtros">
 <div class="presets" id="presets">
