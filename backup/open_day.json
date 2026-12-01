@@ -3,7 +3,7 @@
  "label": "01/12",
  "ff": 2.53,
  "janela_fim": "23:30",
- "ritmo_kcal_h": 102.56,
+ "ritmo_kcal_h": 89.74,
  "inicio": "04:00",
  "entries": [
   {
@@ -78,5 +78,6 @@
    "g": 3.5,
    "f": 19.9
   }
- ]
+ ],
+ "meta": 2200
 }
