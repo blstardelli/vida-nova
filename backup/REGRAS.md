@@ -41,4 +41,4 @@ Patinho moído: 219 kcal/100 g nos registros, 171 kcal/100 g (P29, G6) para o FF
 - Ao fechar um dia: gravar o dia definitivo em refeicoes/diario/ff_prato/alimentos_dia (com contagem de registros por alimento).
 
 ## Estado
-Dados fechados: 11/11 a 29/11. Dia aberto: ver `open_day.json` (30/11, sem registros ainda). Para fechar um dia: `python3 publish_open_day.py --fechar` e depois `./push_repo.sh`, e zerar `open_day.json` para o próximo dia.
+Dados fechados: 11/11 a 30/11. Dia aberto: ver `open_day.json` (01/12). Para fechar um dia: `python3 publish_open_day.py --fechar` e depois `./push_repo.sh`, e zerar `open_day.json` para o próximo dia.
