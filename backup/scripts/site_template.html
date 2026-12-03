@@ -49,9 +49,10 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <div class="top"><h1>Raio-X de Bruno</h1><div class="topbtns"><a class="btnlink" href="https://blstardelli.github.io/vida-nova/peso.html">Peso</a><button id="tema" type="button" aria-label="Mudar tema"></button></div></div>
 <p class="sub" id="frase">—</p>
 <section class="card filtros">
+<div class="presets" id="meses"><span style="align-self:center;font-size:13px;color:var(--muted)">Mês:</span></div>
 <div class="presets" id="presets">
 <button data-p="3">3 dias</button><button data-p="5">5 dias</button><button data-p="7">7 dias</button><button data-p="0">Todos</button>
-<button id="tgAb" class="on" style="display:none"></button>
+<button id="tgAb" class="on" style="display:none"></button><button id="limpasel" style="display:none"></button>
 </div>
 <div class="sl"><label>Dia final: <b id="fimlbl">—</b><input type="range" id="fim"></label>
 <label>Janela: <b id="janlbl">—</b><input type="range" id="jan"></label></div>
@@ -61,7 +62,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 
 <h2>Dias dentro do filtro</h2>
 <div class="chart" id="c-dias"></div>
-<p class="note">Barras coloridas = dias incluídos · altura = kcal do dia.</p>
+<p class="note">Barras coloridas = dias incluídos · altura = kcal do dia · toque numa barra (aqui ou no saldo) para filtrar o painel só por aquele dia; toque de novo para tirar.</p>
 
 <h2>Saldo calórico por dia</h2>
 <div class="chart" id="c-kcal"></div>
@@ -117,27 +118,34 @@ function ticks(max){const step=niceMax(max/4);const t=[];let v=0;while(true){t.p
 function frame(el,H){el.replaceChildren();const W=Math.max(280,el.clientWidth);const svg=S('svg',{width:W,height:H,role:'img'},el);const tip=document.createElement('div');tip.className='tip';el.appendChild(tip);return {svg,tip,W};}
 function showTip(el,tip,text,px,py){tip.textContent=text;tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(el.clientWidth-w,px-w/2))+'px';tip.style.top=Math.max(0,py-tip.offsetHeight-12)+'px';}
 function grid(svg,m,W,H,y,ts){ts.forEach((t)=>{S('line',{x1:m.l,x2:W-m.r,y1:y(t),y2:y(t),stroke:cv('--grid')},svg);S('text',{x:m.l-8,y:y(t)+4,'text-anchor':'end','font-size':11,fill:cv('--muted')},svg,nf(t));});}
-const st={fim:DATA.length-1,jan:DATA.length,p:0};const ABERTO=ALL.length&&ALL[ALL.length-1].aberto?ALL[ALL.length-1].label:null;
+const selD=new Set();
+const mesK=(r)=>r.dia.slice(0,7);
+const MES3=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const mesLab=(k)=>MES3[Number(k.slice(5,7))-1]+'/'+k.slice(2,4);
+const st={fim:DATA.length-1,jan:DATA.length,p:0,mes:ALL.length?mesK(ALL[ALL.length-1]):null};
+const eff=(rows)=>selD.size?DATA.filter((r)=>selD.has(r.label)):rows;
+function togDia(l){if(selD.has(l))selD.delete(l);else selD.add(l);render();}
+function xlab(svg,cx,y,label,step,fs){const rot=step<40;const tx=S('text',{x:cx,y:y,'text-anchor':rot?'start':'middle','font-size':fs||11,fill:cv('--muted'),'pointer-events':'none'},svg,label);if(rot)tx.setAttribute('transform','rotate(-90 '+cx+' '+y+')');return tx;}
+const rotH=(W,n,l,r)=>((W-l-r)/n<40?16:0);const ABERTO=ALL.length&&ALL[ALL.length-1].aberto?ALL[ALL.length-1].label:null;
 
-function sel(){const N=DATA.length;const fim=Math.min(N-1,Math.max(0,st.fim));const jan=Math.max(1,Math.min(N,st.jan));const ini=Math.max(0,fim-jan+1);return {ini,fim,rows:DATA.slice(ini,fim+1)};}
+function sel(){const N=DATA.length;if(st.mes){const ix=DATA.map((r,i)=>mesK(r)===st.mes?i:-1).filter((i)=>i>=0);if(ix.length){const a=ix[0],b=ix[ix.length-1];return {ini:a,fim:b,rows:DATA.slice(a,b+1)};}}const fim=Math.min(N-1,Math.max(0,st.fim));const jan=Math.max(1,Math.min(N,st.jan));const ini=Math.max(0,fim-jan+1);return {ini,fim,rows:DATA.slice(ini,fim+1)};}
 function median(v){v=v.slice().sort((a,b)=>a-b);const n=v.length;return n?(n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2):null;}
 
 function chartDias(s){
- const el=$('c-dias');const H=146,m={t:46,r:4,b:20,l:4};const {svg,tip,W}=frame(el,H);
+ const el=$('c-dias');const m={t:46,r:4,b:20,l:4};const W00=Math.max(280,el.clientWidth);const rb=rotH(W00,DATA.length,m.l,m.r);m.b=20+rb;const H=146+rb;const {svg,tip,W}=frame(el,H);
  svg.setAttribute('aria-label','Calorias totais por dia; barras coloridas estão no filtro');
  const N=DATA.length,step=(W-m.l-m.r)/N,bw=step*0.75;const mx=Math.max(...DATA.map((r)=>kc(r)));
  const y=scaleLin(0,mx,H-m.b,m.t);const every=step>=34?1:2;
- DATA.forEach((r,i)=>{const inn=i>=s.ini&&i<=s.fim;const x=m.l+i*step+(step-bw)/2;
+ DATA.forEach((r,i)=>{const inn=selD.size?selD.has(r.label):(i>=s.ini&&i<=s.fim);const x=m.l+i*step+(step-bw)/2;
   const rc=S('rect',{x,y:y(kc(r)),width:bw,height:H-m.b-y(kc(r)),rx:3,fill:inn?cv('--blue'):cv('--mutedbar'),opacity:inn?1:.55},svg);
   {const cx=x+bw/2,ty=y(kc(r))-4;const lb=S('text',{x:cx,y:ty,'text-anchor':'middle','font-size':11,'font-weight':inn?700:500,fill:inn?cv('--fg'):cv('--muted'),'pointer-events':'none'},svg,nf(kc(r)));
    if(step<44){lb.setAttribute('transform','rotate(-90 '+cx+' '+ty+')');lb.setAttribute('text-anchor','start');lb.setAttribute('x',cx+4);}}
   rc.addEventListener('pointermove',(ev)=>{const b=el.getBoundingClientRect();showTip(el,tip,r.label+'\n'+nf(kc(r))+' kcal'+(inn?'':' (fora do filtro)'),ev.clientX-b.left,ev.clientY-b.top);});
-  rc.addEventListener('pointerleave',()=>{tip.style.display='none';});
-  if(i%every===0)S('text',{x:x+bw/2,y:H-6,'text-anchor':'middle','font-size':11,fill:cv('--muted')},svg,r.label);});
+  rc.addEventListener('pointerleave',()=>{tip.style.display='none';});rc.style.cursor='pointer';rc.addEventListener('click',()=>togDia(r.label));
+  xlab(svg,x+bw/2+(step<40?4:0),step<40?H-4:H-6,r.label,step);});
 }
 function chartKcal(rows){
- const el=$('c-kcal');const W0=Math.max(280,el.clientWidth),H=Math.round(Math.max(270,Math.min(390,W0*.56)));
- const m={t:34,r:14,b:30,l:52};const {svg,tip,W}=frame(el,H);
+ const el=$('c-kcal');const W0=Math.max(280,el.clientWidth);const m={t:34,r:14,b:30,l:52};const rb=rotH(W0,rows.length,m.l,m.r);m.b=30+rb;const H=Math.round(Math.max(270,Math.min(390,W0*.56)))+rb;const {svg,tip,W}=frame(el,H);
  svg.setAttribute('aria-label','Barras com o saldo calórico de cada dia em relação ao gasto: verde se déficit, vermelho se superávit');
  const sal=rows.map((r)=>kc(r)-GG());
  const lo0=Math.min(0,...sal),hi0=Math.max(0,...sal);const span=Math.max(300,hi0-lo0);
@@ -147,20 +155,18 @@ function chartKcal(rows){
  const n=rows.length,st=(W-m.l-m.r)/n,bw=st*.72;
  rows.forEach((r,i)=>{const s=sal[i];const x=m.l+i*st+(st-bw)/2,cx=m.l+i*st+st/2;const over=s>0;
   const y0=y(0),y1=y(s);
-  S('rect',{x,y:Math.min(y0,y1),width:bw,height:Math.max(1,Math.abs(y1-y0)),rx:3,fill:over?cv('--red'):cv('--green')},svg);
+  S('rect',{x,y:Math.min(y0,y1),width:bw,height:Math.max(1,Math.abs(y1-y0)),rx:3,fill:over?cv('--red'):cv('--green'),opacity:selD.size&&!selD.has(r.label)?.3:1},svg);
   const lab=S('text',{x:cx,y:over?y1-6:y1+14,'text-anchor':'middle','font-size':11,'font-weight':700,fill:over?cv('--red'):cv('--green'),stroke:cv('--bg'),'stroke-width':4,'paint-order':'stroke','pointer-events':'none'},svg,sg(s));
   if(st<44){const ly=over?y1-6:y1+6;lab.setAttribute('transform','rotate(-90 '+cx+' '+ly+')');lab.setAttribute('x',cx+4);lab.setAttribute('y',ly);lab.setAttribute('text-anchor',over?'start':'end');}
   const hit=S('rect',{x:m.l+i*st,y:m.t-6,width:st,height:H-m.t-m.b+6,fill:'transparent'},svg);
   hit.addEventListener('pointermove',(ev)=>{const b=el.getBoundingClientRect();showTip(el,tip,r.label+'\n'+nf(kc(r))+' kcal consumidas\n'+(over?'superávit ':'déficit ')+nf(Math.abs(s))+' kcal',ev.clientX-b.left,ev.clientY-b.top);});
-  hit.addEventListener('pointerleave',()=>{tip.style.display='none';});});
+  hit.addEventListener('pointerleave',()=>{tip.style.display='none';});hit.style.cursor='pointer';hit.addEventListener('click',()=>togDia(r.label));});
  S('line',{x1:m.l,x2:W-m.r,y1:y(0),y2:y(0),stroke:cv('--fg'),'stroke-width':1.8,'stroke-dasharray':'6 4'},svg);
  S('line',{x1:m.l,x2:m.l+22,y1:14,y2:14,stroke:cv('--fg'),'stroke-width':1.8,'stroke-dasharray':'6 4'},svg);S('text',{x:m.l+28,y:18,'font-size':12,fill:cv('--fg')},svg,'0 = gasto calórico de '+nf(GG())+' kcal');
- const every=st>=34?1:2;
- rows.forEach((r,i)=>{if(i%every===0)S('text',{x:m.l+i*st+st/2,y:H-10,'text-anchor':'middle','font-size':11,fill:cv('--muted')},svg,r.label);});
+ rows.forEach((r,i)=>{xlab(svg,m.l+i*st+st/2+(st<40?4:0),st<40?H-6:H-10,r.label,st);});
 }
 function chartAcum(rows){
- const el=$('c-acum');const W0=Math.max(280,el.clientWidth),H=Math.round(Math.max(210,Math.min(300,W0*.42)));
- const m={t:30,r:14,b:30,l:52};const {svg,tip,W}=frame(el,H);
+ const el=$('c-acum');const W0=Math.max(280,el.clientWidth);const m={t:30,r:14,b:30,l:52};const rb=rotH(W0,rows.length,m.l,m.r);m.b=30+rb;const H=Math.round(Math.max(210,Math.min(300,W0*.42)))+rb;const {svg,tip,W}=frame(el,H);
  svg.setAttribute('aria-label','Linha com a média acumulada do saldo calórico, dia a dia');
  const sal=rows.map((r)=>kc(r)-GG());let cs=0;const cum=sal.map((s,i)=>{cs+=s;return {tot:cs,avg:cs/(i+1)};});
  const lo0=Math.min(0,...sal),hi0=Math.max(0,...sal);const span=Math.max(300,hi0-lo0);
@@ -175,7 +181,7 @@ function chartAcum(rows){
  rows.forEach((r,i)=>{const c=cum[i];const over=c.avg>0;const last=i===n-1;
   S('circle',{cx:X(i),cy:y(c.avg),r:last?6:4.5,fill:over?cv('--red'):cv('--green'),stroke:cv('--bg'),'stroke-width':2},svg);
   if(st>=34||i%2===(n-1)%2){S('text',{x:X(i),y:y(c.avg)+(over?-11:19),'text-anchor':'middle','font-size':11,'font-weight':last?800:700,fill:over?cv('--red'):cv('--green'),stroke:cv('--bg'),'stroke-width':4,'paint-order':'stroke','pointer-events':'none'},svg,sg(Math.round(c.avg)));}
-  if(i%every===0)S('text',{x:X(i),y:H-10,'text-anchor':'middle','font-size':11,fill:cv('--muted')},svg,r.label);
+  xlab(svg,X(i)+(st<40?4:0),st<40?H-6:H-10,r.label,st);
   const hit=S('rect',{x:m.l+i*st,y:m.t-8,width:st,height:H-m.t-m.b+8,fill:'transparent'},svg);
   hit.addEventListener('pointermove',(ev)=>{const b=el.getBoundingClientRect();showTip(el,tip,'11/11 → '.slice(0,0)+rows[0].label+' a '+r.label+' ('+(i+1)+(i?' dias':' dia')+')\nmédia do saldo: '+sg(Math.round(c.avg))+' kcal/dia\nsaldo acumulado: '+sg(Math.round(c.tot))+' kcal',ev.clientX-b.left,ev.clientY-b.top);});
   hit.addEventListener('pointerleave',()=>{tip.style.display='none';});});
@@ -260,13 +266,12 @@ function fxUI(){const bar=$('fxbar');bar.querySelectorAll('button').forEach((b)=
   fxUI();render();});bar.appendChild(b);});
  const t=document.createElement('button');t.textContent='Todas';t.classList.toggle('on',!fxAtivo());t.addEventListener('click',()=>{for(let i=0;i<8;i++)fxSel.add(i);fxUI();render();});bar.appendChild(t);}
 function chartMacros(rows){
- const el=$('c-macros');const W0=Math.max(280,el.clientWidth),H=Math.round(Math.max(270,Math.min(390,W0*.56)));
- const m={t:40,r:36,b:30,l:44};const {svg,tip,W}=frame(el,H);
+ const el=$('c-macros');const W0=Math.max(280,el.clientWidth);const m={t:40,r:36,b:30,l:44};const rb=rotH(W0,rows.length,m.l,m.r);m.b=30+rb;const H=Math.round(Math.max(270,Math.min(390,W0*.56)))+rb;const {svg,tip,W}=frame(el,H);
  svg.setAttribute('aria-label','Linhas com proteína, carboidrato, gordura e fibra por dia');
  const ser=[['Proteína','p',cv('--blue')],['Carboidrato','c',cv('--orange')],['Gordura','g',cv('--green')],['Fibra','f',cv('--purple')]];
  const mx=Math.max(...rows.map((r)=>Math.max(r.p,r.c,r.g,r.f)))*1.1;const T=ticks(mx);const y=scaleLin(0,T.max,H-m.b,m.t);grid(svg,m,W,H,y,T.t);
  const n=rows.length,step=(W-m.l-m.r)/n;const X=(i)=>m.l+i*step+step/2;const every=step>=34?1:2;
- rows.forEach((r,i)=>{if(i%every===0)S('text',{x:X(i),y:H-8,'text-anchor':'middle','font-size':11,fill:cv('--muted')},svg,r.label);});
+ rows.forEach((r,i)=>{xlab(svg,X(i)+(step<40?4:0),step<40?H-6:H-8,r.label,step);});
  ser.forEach(([nome,k,col],j)=>{const gx=m.l+[0,78,188,262][j];S('circle',{cx:gx+5,cy:16,r:5,fill:col},svg);S('text',{x:gx+16,y:20,'font-size':12,fill:cv('--fg')},svg,nome);
   if(n>1)S('path',{d:rows.map((r,i)=>(i?'L':'M')+X(i)+' '+y(r[k])).join(''),fill:'none',stroke:col,'stroke-width':2.2},svg);
   rows.forEach((r,i)=>{S('circle',{cx:X(i),cy:y(r[k]),r:4.5,fill:col,stroke:cv('--bg'),'stroke-width':2},svg);
@@ -276,8 +281,7 @@ function chartMacros(rows){
  ov.addEventListener('pointerleave',()=>{tip.style.display='none';});
 }
 function chartFF(rows){
- const el=$('c-ff');const W0=Math.max(280,el.clientWidth),H=Math.round(Math.max(250,Math.min(350,W0*.5)));
- const m={t:22,r:16,b:30,l:40};const {svg,tip,W}=frame(el,H);
+ const el=$('c-ff');const W0=Math.max(280,el.clientWidth);const m={t:22,r:16,b:30,l:40};const rb=rotH(W0,rows.length,m.l,m.r);m.b=30+rb;const H=Math.round(Math.max(250,Math.min(350,W0*.5)))+rb;const {svg,tip,W}=frame(el,H);
  svg.setAttribute('aria-label','Linha com o FF do dia como um prato');
  const ok=rows.filter((r)=>r.ff!=null);if(!ok.length)return;
  const vals=ok.map((r)=>r.ff);const avg=vals.reduce((a,v)=>a+v,0)/vals.length;
@@ -287,7 +291,7 @@ function chartFF(rows){
  const n=rows.length,step=(W-m.l-m.r)/n;const X=(i)=>m.l+i*step+step/2;const every=step>=34?1:2;
  S('line',{x1:m.l,x2:W-m.r,y1:y(avg),y2:y(avg),stroke:cv('--orange'),'stroke-width':2,'stroke-dasharray':'6 4'},svg);
  S('text',{x:m.l,y:13,'text-anchor':'start','font-size':11,'font-weight':600,fill:cv('--orange')},svg,'– – –  média do período: '+avg.toFixed(2).replace('.',','));
- rows.forEach((r,i)=>{if(i%every===0)S('text',{x:X(i),y:H-10,'text-anchor':'middle','font-size':11,fill:cv('--muted')},svg,r.label);});
+ rows.forEach((r,i)=>{xlab(svg,X(i)+(step<40?4:0),step<40?H-6:H-10,r.label,step);});
  const pts=rows.map((r,i)=>r.ff==null?null:[X(i),y(r.ff)]).filter(Boolean);
  if(pts.length>1)S('path',{d:pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(''),fill:'none',stroke:cv('--blue'),'stroke-width':2.4},svg);
  rows.forEach((r,i)=>{if(r.ff==null)return;S('circle',{cx:X(i),cy:y(r.ff),r:4.5,fill:cv('--blue'),stroke:cv('--bg'),'stroke-width':2},svg);
@@ -366,16 +370,19 @@ function chartFaixas(out,ND){
 }
 function kpis(id,items){$(id).replaceChildren();items.forEach(([l,v])=>{const d=document.createElement('div');d.className='kpi';const a=document.createElement('div');a.className='l';a.textContent=l;const b=document.createElement('div');b.className='v';b.textContent=v;d.append(a,b);$(id).appendChild(d);});}
 function render(){
- const s=sel();const rows=s.rows;const N=DATA.length;
+ const s=sel();const rowsR=s.rows;const rows=eff(rowsR);const N=DATA.length;
+ [...selD].forEach((l)=>{if(!DATA.some((r)=>r.label===l))selD.delete(l);});
  $('fim').min=0;$('fim').max=N-1;$('fim').value=s.fim;$('jan').min=1;$('jan').max=N;$('jan').value=rows.length;
  $('fimlbl').textContent=DATA[s.fim].label;$('janlbl').textContent=rows.length+(rows.length===1?' dia':' dias');
  $('de').value=s.ini;$('ate').value=s.fim;
- document.querySelectorAll('#presets button[data-p]').forEach((b)=>b.classList.toggle('on',Number(b.dataset.p)===st.p));
+ document.querySelectorAll('#presets button[data-p]').forEach((b)=>b.classList.toggle('on',!st.mes&&Number(b.dataset.p)===st.p));
+ document.querySelectorAll('#meses button[data-m]').forEach((b)=>b.classList.toggle('on',b.dataset.m===st.mes));
+ const lp=$('limpasel');lp.style.display=selD.size?'':'none';lp.textContent='Limpar dias ('+selD.size+')';
 const f=faixas(rows);if(fxAtivo())f.out.forEach((r)=>{if(!fxSel.has(r.idx)){r.mediana=null;r.n=0;r.tend=null;r.off=true;}});const pico=f.out.filter((r)=>r.mediana!=null).reduce((a,r)=>(a==null||r.mediana>a.mediana?r:a),null);
  const dT=rows.reduce((a,r)=>a+(GG()-kc(r)),0);const gk=dT/7700;
- $('frase').textContent='No período de '+rows[0].label+' a '+rows[rows.length-1].label+' ('+rows.length+(rows.length===1?' dia':' dias')+'), o '+(dT>=0?'déficit':'superávit')+' calórico total foi de '+nf(Math.abs(dT))+' kcal (≈ '+(Math.abs(gk).toFixed(2).replace('.',','))+' kg de gordura '+(dT>=0?'perdida':'ganha')+').';
+ $('frase').textContent=(selD.size?'Nos dias selecionados ('+(rows.length<=4?rows.map((r)=>r.label).join(', '):rows.length+' dias')+')':'No período de '+rows[0].label+' a '+rows[rows.length-1].label+' ('+rows.length+(rows.length===1?' dia':' dias')+')')+', o '+(dT>=0?'déficit':'superávit')+' calórico total foi de '+nf(Math.abs(dT))+' kcal (≈ '+(Math.abs(gk).toFixed(2).replace('.',','))+' kg de gordura '+(dT>=0?'perdida':'ganha')+').';
  $('gastolbl').textContent=nf(GG());$('incl').textContent=sg(f.slope);
- chartDias(s);chartKcal(rows);chartAcum(rows);chartProj();chartMacros(rows.map(rm));chartFF(rows);chartAlim(rows);chartFaixas(f.out,rows.length);
+ chartDias(s);chartKcal(rowsR);chartAcum(rows);chartProj();chartMacros(rows.map(rm));chartFF(rows);chartAlim(rows);chartFaixas(f.out,rows.length);
  const sum=(k)=>rows.reduce((a,r)=>a+(k==='kcal'?r[k]:rm(r)[k]),0);const def=rows.reduce((a,r)=>a+(GG()-kc(r)),0);const n=rows.length;
  const ffm=(()=>{const o=rows.filter((r)=>r.ff!=null);return o.length?(o.reduce((a,r)=>a+r.ff,0)/o.length).toFixed(2).replace('.',','):'—';})();
  kpis('k1',[['Déficit acumulado (kcal)',nf(def)],['Déficit médio (kcal/dia)',nf(def/n)],['Gordura equivalente (g)',nf(def/7.7)],['Consumo médio (kcal/dia)',nf(rows.reduce((q,r)=>q+kc(r),0)/n)]]);
@@ -384,16 +391,18 @@ const f=faixas(rows);if(fxAtivo())f.out.forEach((r)=>{if(!fxSel.has(r.idx)){r.me
 }
 function popSel(){['de','ate'].forEach((id)=>{$(id).replaceChildren();DATA.forEach((d,i)=>{const o=document.createElement('option');o.value=i;o.textContent=d.label;$(id).appendChild(o);});});}popSel();
 if(ABERTO){const tg=$('tgAb');tg.style.display='';const lab=()=>{tg.textContent='Hoje: '+(incAberto?'sim':'não');tg.title='Dia atual ('+ABERTO+') '+(incAberto?'incluído':'fora do cálculo');tg.classList.toggle('on',incAberto);};lab();tg.addEventListener('click',()=>{incAberto=!incAberto;DATA=incAberto?ALL.slice():ALL.filter((r)=>!r.aberto);popSel();const N=DATA.length;st.fim=N-1;st.jan=st.p>0?Math.min(st.p,N):(st.p===0?N:Math.min(st.jan,N));lab();render();});}
-function setRange(a,b){if(a>b){if(document.activeElement===$('ate'))a=b;else b=a;}st.fim=b;st.jan=b-a+1;st.p=-1;render();}
+function setRange(a,b){st.mes=null;if(a>b){if(document.activeElement===$('ate'))a=b;else b=a;}st.fim=b;st.jan=b-a+1;st.p=-1;render();}
 $('de').addEventListener('change',()=>setRange(Number($('de').value),Number($('ate').value)));
 $('ate').addEventListener('change',()=>setRange(Number($('de').value),Number($('ate').value)));
 const LBL={k:'kcal',f:'FF',r:'Registros',g:'IG'};
 function ordUI(){document.querySelectorAll('#ordem button[data-o]').forEach((x)=>{const ix=ordList.indexOf(x.dataset.o);x.classList.toggle('on',ix>=0);x.textContent=LBL[x.dataset.o]+(multi&&ordList.length>1&&ix>=0?' '+(ix+1)+'º':'');});$('multi').classList.toggle('on',multi);}
 document.querySelectorAll('#ordem button[data-o]').forEach((b)=>b.addEventListener('click',()=>{const o=b.dataset.o,ix=ordList.indexOf(o);if(!multi)ordList=[o];else if(ix<0)ordList.push(o);else if(ordList.length>1)ordList.splice(ix,1);ordUI();render();}));
 $('multi').addEventListener('click',()=>{multi=!multi;if(!multi)ordList=[ordList[0]];ordUI();render();});ordUI();
-$('fim').addEventListener('input',()=>{st.fim=Number($('fim').value);st.p=-1;render();});
-$('jan').addEventListener('input',()=>{st.jan=Number($('jan').value);st.p=-1;render();});
-document.querySelectorAll('#presets button[data-p]').forEach((b)=>b.addEventListener('click',()=>{const p=Number(b.dataset.p);st.p=p;st.fim=DATA.length-1;st.jan=p||DATA.length;render();}));
+$('fim').addEventListener('input',()=>{st.mes=null;st.fim=Number($('fim').value);st.p=-1;render();});
+$('jan').addEventListener('input',()=>{st.mes=null;st.jan=Number($('jan').value);st.p=-1;render();});
+(()=>{const bar=$('meses');[...new Set(ALL.map(mesK))].forEach((k)=>{const b=document.createElement('button');b.dataset.m=k;b.textContent=mesLab(k);b.addEventListener('click',()=>{st.mes=k;st.p=-1;render();});bar.appendChild(b);});})();
+$('limpasel').addEventListener('click',()=>{selD.clear();render();});
+document.querySelectorAll('#presets button[data-p]').forEach((b)=>b.addEventListener('click',()=>{const p=Number(b.dataset.p);st.mes=null;st.p=p;st.fim=DATA.length-1;st.jan=p||DATA.length;render();}));
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,120);});
 const TEMAS=['auto','claro','escuro'];let tema='auto';
 try{const s=localStorage.getItem('tema');if(TEMAS.includes(s))tema=s;}catch(e){}
