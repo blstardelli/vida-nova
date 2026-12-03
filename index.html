@@ -132,11 +132,11 @@ function sel(){const N=DATA.length;if(st.mes.size){const ix=DATA.map((r,i)=>st.m
 function median(v){v=v.slice().sort((a,b)=>a-b);const n=v.length;return n?(n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2):null;}
 
 function chartDias(s){
- const el=$('c-dias');const m={t:46,r:4,b:20,l:4};const W00=Math.max(280,el.clientWidth);const rb=rotH(W00,DATA.length,m.l,m.r);m.b=20+rb;const H=146+rb;const {svg,tip,W}=frame(el,H);
+ const el=$('c-dias');const V=st.mes.size?s.rows:DATA;const m={t:46,r:4,b:20,l:4};const W00=Math.max(280,el.clientWidth);const rb=rotH(W00,V.length,m.l,m.r);m.b=20+rb;const H=146+rb;const {svg,tip,W}=frame(el,H);
  svg.setAttribute('aria-label','Calorias totais por dia; barras coloridas estão no filtro');
- const N=DATA.length,step=(W-m.l-m.r)/N,bw=step*0.75;const mx=Math.max(...DATA.map((r)=>kc(r)));
+ const N=V.length,step=(W-m.l-m.r)/N,bw=step*0.75;const mx=Math.max(...V.map((r)=>kc(r)));
  const y=scaleLin(0,mx,H-m.b,m.t);const every=step>=34?1:2;
- DATA.forEach((r,i)=>{const inn=selD.size?selD.has(r.label):(s.idx?s.idx.has(i):(i>=s.ini&&i<=s.fim));const x=m.l+i*step+(step-bw)/2;
+ V.forEach((r,i)=>{const inn=selD.size?selD.has(r.label):(st.mes.size?true:(i>=s.ini&&i<=s.fim));const x=m.l+i*step+(step-bw)/2;
   const rc=S('rect',{x,y:y(kc(r)),width:bw,height:H-m.b-y(kc(r)),rx:3,fill:inn?cv('--blue'):cv('--mutedbar'),opacity:inn?1:.55},svg);
   {const cx=x+bw/2,ty=y(kc(r))-4;const lb=S('text',{x:cx,y:ty,'text-anchor':'middle','font-size':11,'font-weight':inn?700:500,fill:inn?cv('--fg'):cv('--muted'),'pointer-events':'none'},svg,nf(kc(r)));
    if(step<44){lb.setAttribute('transform','rotate(-90 '+cx+' '+ty+')');lb.setAttribute('text-anchor','start');lb.setAttribute('x',cx+4);}}
