@@ -8,7 +8,7 @@ Usuário: Bruno (português, app mobile do Claude, fuso America/Sao_Paulo). Regi
 3. Atualizar `backup/open_day.json`, rodar `publish_open_day.py` e enviar o site (index.html) para a `main` do repositório (sem PR). Backup vai junto no mesmo commit.
 
 ## Ritmo
-- Meta 2.200 kcal (vale daqui para frente, desde 01/12/2026, até o usuário mudar; antes era 2.450). Janela de 15 h a partir do primeiro registro do dia; esperado = 450 kcal no primeiro registro + 116,67 kcal/h ((2200 − 450) / 15).
+- Meta 2.080 kcal (vale daqui para frente, desde 04/12/2026, até o usuário mudar; de 01/12 a 03/12 foi 2.200; antes era 2.450). Janela de 15 h a partir do primeiro registro do dia; esperado = 450 kcal no primeiro registro + 116,67 kcal/h ((meta − 450) / janela em horas; ex.: 2.080 em 18h29 = 88,19 kcal/h).
 - Se a janela for encurtada (ex.: 25/11 termina às 03:00), o ritmo é redistribuído: (meta − 450) / horas da janela (com a meta antiga 2450: 25/11, 11h26 → 175 kcal/h).
 - O dia só fecha quando o usuário disser. Registros após a meia-noite pertencem ao dia aberto. Um "Bom dia" no dia seguinte fecha o dia anterior automaticamente, sem pedir confirmação (instrução do usuário em 28/11): fechar, mostrar o resumo do dia e já abrir o novo dia.
 - Gasto 2.850 kcal/dia nos gráficos de saldo (alterado de 2.700 em 01/12/2026, vale para todos os dias); 7.700 kcal ≈ 1 kg de gordura.
