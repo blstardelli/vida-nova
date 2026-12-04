@@ -387,6 +387,7 @@ const f=faixas(rows);if(fxAtivo())f.out.forEach((r)=>{if(!fxSel.has(r.idx)){r.me
  kpis('k3',[['FF médio do dia',ffm],['Faixa de pico',pico?pico.faixa:'—'],['Mediana no pico (kcal)',pico?nf(pico.mediana):'—']]);
 }
 function popSel(){['de','ate'].forEach((id)=>{$(id).replaceChildren();DATA.forEach((d,i)=>{const o=document.createElement('option');o.value=i;o.textContent=d.label;$(id).appendChild(o);});});}popSel();
+if(!ABERTO){const tg=$('tgAb');tg.style.display='';tg.textContent='Hoje: sem registros';tg.disabled=true;tg.classList.remove('on');tg.style.opacity='.55';}
 if(ABERTO){const tg=$('tgAb');tg.style.display='';const lab=()=>{tg.textContent='Hoje: '+(incAberto?'sim':'não');tg.title='Dia atual ('+ABERTO+') '+(incAberto?'incluído':'fora do cálculo');tg.classList.toggle('on',incAberto);};lab();tg.addEventListener('click',()=>{incAberto=!incAberto;DATA=incAberto?ALL.slice():ALL.filter((r)=>!r.aberto);popSel();const N=DATA.length;st.fim=N-1;st.jan=st.p>0?Math.min(st.p,N):(st.p===0?N:Math.min(st.jan,N));lab();render();});}
 function setRange(a,b){st.mes=new Set();if(a>b){if(document.activeElement===$('ate'))a=b;else b=a;}st.fim=b;st.jan=b-a+1;st.p=-1;render();}
 $('de').addEventListener('change',()=>setRange(Number($('de').value),Number($('ate').value)));
