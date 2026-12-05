@@ -47,12 +47,15 @@ input.w:focus{outline:2px solid var(--accent);outline-offset:1px}
 .ok{color:var(--good)} .no{color:var(--bad)}
 .bar{display:flex;gap:8px;flex-wrap:wrap}.bar button,.btn{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}.bar button:focus-visible,.btn:focus-within{outline:2px solid var(--accent)}
 .tau{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.home{align-self:flex-start;font:inherit;font-weight:600;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--accent);text-decoration:none}
+.home:focus-visible{outline:2px solid var(--accent)}
 .st{font-size:12px;color:var(--muted);min-height:16px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=IBM+Plex+Sans:wght@400;600&display=swap">
 </head>
 <body>
 <main>
+  <a class="home" href="https://blstardelli.github.io/vida-nova/">← Raio-X</a>
   <header>
     <h1>Peso na balança</h1>
     <p class="sub">De 101,6 kg a 80 kg desde 09/11/2026, com queda mais rápida no início e mais lenta depois (curva exponencial, como no modelo de Hall et al., 2011). Meta prevista: <b id="goalDate">13/06/2027</b>.</p>
@@ -154,11 +157,11 @@ function render(){
   document.getElementById('tTarget').textContent=fmt(plan(ti))+' kg';
   document.getElementById('tTargetN').textContent=T<0?'plano começa em '+dbr(0):T>=N?'meta final':'dia '+T+' · '+dbr(ti);
   if(last!==undefined){
-    const w=weights[last],d=Math.round((w-plan(last))*10)/10;
+    const w=weights[last],d=Math.round((w-plan(ti))*10)/10;
     document.getElementById('tLast').textContent=fmt(w)+' kg';
     document.getElementById('tLastN').textContent=dbr(last);
     const e=document.getElementById('tDiff');e.textContent=(d>0?'+':'')+fmt(d)+' kg';e.className='v '+(d<=0?'ok':'no');
-    document.getElementById('tDiffN').textContent=d<=0?'à frente da meta':'atrás da meta';
+    document.getElementById('tDiffN').textContent=(d<=0?'abaixo':'acima')+' da meta de hoje ('+fmt(plan(ti))+' kg)';
     document.getElementById('tLeft').textContent=fmt(Math.max(0,w-GOAL))+' kg';
     document.getElementById('tLeftN').textContent='para chegar a '+GOAL+' kg';
   }else{
