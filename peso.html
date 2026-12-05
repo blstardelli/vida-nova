@@ -5,66 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Peso na balança</title>
 <style>
-/* Layout: resumo no topo, gráfico, depois tabela diária com coluna editável de peso real. */
+/* Mesmo visual do Raio-X: cartões, botões em pílula, Georgia nos números, tema automático/claro/escuro. */
 :root{
-  --bg:#f4f6f5; --card:#ffffff; --ink:#18231f; --muted:#5f6e68; --line:#dfe5e2;
-  --accent:#0f766e; --accent-soft:#d5ece8; --good:#15803d; --bad:#b45309; --today:#fff4cf;
-  --font-d:'Fraunces',Georgia,serif; --font-b:'IBM Plex Sans',system-ui,sans-serif;
+  --bg:#fcfcfb; --panel:#fff; --fg:#0b0b0b; --muted:#52514e; --line:#e1e0db; --grid:#e6e5e1;
+  --blue:#2a78d6; --red:#e34948; --orange:#eb6834; --green:#1baf7a; --mutedbar:#c9c8c3; --purple:#8a55cf;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0f1715; --card:#17211e; --ink:#e8efec; --muted:#97a8a1; --line:#27342f;
-  --accent:#4fd1c0; --accent-soft:#1b3a35; --good:#4ade80; --bad:#fbbf24; --today:#3a3414; color-scheme:dark;}}
+  --bg:#121212; --panel:#1c1c1c; --fg:#f2f1ee; --muted:#a9a8a3; --line:#33322f; --grid:#2c2b29;
+  --blue:#5aa0ee; --red:#ef6a69; --orange:#f08a5c; --green:#3cc795; --mutedbar:#45443f; --purple:#b08af0; color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --bg:#0f1715; --card:#17211e; --ink:#e8efec; --muted:#97a8a1; --line:#27342f;
-  --accent:#4fd1c0; --accent-soft:#1b3a35; --good:#4ade80; --bad:#fbbf24; --today:#3a3414; color-scheme:dark;}
+  --bg:#121212; --panel:#1c1c1c; --fg:#f2f1ee; --muted:#a9a8a3; --line:#33322f; --grid:#2c2b29;
+  --blue:#5aa0ee; --red:#ef6a69; --orange:#f08a5c; --green:#3cc795; --mutedbar:#45443f; --purple:#b08af0; color-scheme:dark;}
+:root[data-theme="light"]{color-scheme:light}
+:root{--card:var(--panel);--ink:var(--fg);--accent:var(--blue);--good:var(--green);--bad:var(--orange);
+  --today:color-mix(in srgb,var(--blue) 16%,var(--panel));--head:var(--grid)}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.4}
-main{max-width:960px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
-h1{font-family:var(--font-d);font-size:28px;margin:0;text-wrap:balance}
-.sub{color:var(--muted);margin:2px 0 0}
-.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-@media(min-width:620px){.tiles{grid-template-columns:repeat(4,1fr)}}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
-.tile .l{color:var(--muted);font-size:12px}
-.tile .v{font-family:var(--font-d);font-size:26px;font-variant-numeric:tabular-nums;margin-top:2px}
-.tile .n{font-size:12px;color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
-.card h2{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:600}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.topbtns{display:flex;gap:8px;margin-top:4px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:28px;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 16px}
+a.btnlink,button,.btn{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);text-decoration:none;white-space:nowrap;cursor:pointer;display:inline-block}
+a.btnlink:focus-visible,button:focus-visible,.btn:focus-within{outline:2px solid var(--blue)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi .l{font-size:12.5px;color:var(--muted)}
+.kpi .v{font-family:Georgia,serif;font-size:27px;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .n{font-size:12.5px;color:var(--muted);margin-top:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+h2{font-size:17px;font-weight:600;margin:0 0 8px}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
 svg{width:100%;height:auto;display:block}
-.tw{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.tau{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.st{font-size:12.5px;color:var(--muted);margin:6px 0 0;min-height:18px}
+.tw{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-top:12px}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-th{white-space:normal;min-width:72px;position:sticky;top:0;background:var(--accent-soft);font-size:12px;color:var(--ink);z-index:1}
+th{white-space:normal;min-width:72px;position:sticky;top:0;background:var(--head);font-size:12.5px;font-weight:600;color:var(--muted);z-index:1}
 th:first-child,td:first-child{text-align:left}
+td.date{text-align:left}
 tr.today td{background:var(--today)}
 tr.today td:first-child{font-weight:700}
-td.date{text-align:left}
-input.w{width:76px;font:inherit;text-align:right;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
-input.w:focus{outline:2px solid var(--accent);outline-offset:1px}
-.ok{color:var(--good)} .no{color:var(--bad)}
-.bar{display:flex;gap:8px;flex-wrap:wrap}.bar button,.btn{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}.bar button:focus-visible,.btn:focus-within{outline:2px solid var(--accent)}
-.tau{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
-.home{align-self:flex-start;font:inherit;font-weight:600;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--accent);text-decoration:none}
-.home:focus-visible{outline:2px solid var(--accent)}
-.st{font-size:12px;color:var(--muted);min-height:16px}
+input.w{width:76px;font:inherit;font-size:14px;text-align:right;padding:5px 8px;border:1px solid var(--grid);border-radius:8px;background:var(--bg);color:var(--fg)}
+input.w:focus{outline:2px solid var(--blue);outline-offset:1px}
+.ok{color:var(--green)} .no{color:var(--orange)}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=IBM+Plex+Sans:wght@400;600&display=swap">
 </head>
 <body>
-<main>
-  <a class="home" href="https://blstardelli.github.io/vida-nova/">← Raio-X</a>
+<div class="wrap">
+  <div class="top"><h1>Peso na balança</h1><div class="topbtns"><a class="btnlink" href="https://blstardelli.github.io/vida-nova/">← Raio-X</a><button id="tema" type="button">Tema: auto</button></div></div>
   <header>
-    <h1>Peso na balança</h1>
     <p class="sub">De 101,6 kg a 80 kg desde 09/11/2026, com queda mais rápida no início e mais lenta depois (curva exponencial, como no modelo de Hall et al., 2011). Meta prevista: <b id="goalDate">13/06/2027</b>.</p>
   </header>
-  <section class="tiles" aria-label="Resumo">
-    <div class="tile"><div class="l">Meta de hoje</div><div class="v" id="tTarget">–</div><div class="n" id="tTargetN"></div></div>
-    <div class="tile"><div class="l">Último peso</div><div class="v" id="tLast">–</div><div class="n" id="tLastN">sem registro</div></div>
-    <div class="tile"><div class="l">Diferença p/ meta</div><div class="v" id="tDiff">–</div><div class="n" id="tDiffN"></div></div>
-    <div class="tile"><div class="l">Faltam</div><div class="v" id="tLeft">–</div><div class="n" id="tLeftN"></div></div>
+  <section class="kpis" aria-label="Resumo">
+    <div class="kpi"><div class="l">Meta de hoje</div><div class="v" id="tTarget">–</div><div class="n" id="tTargetN"></div></div>
+    <div class="kpi"><div class="l">Último peso</div><div class="v" id="tLast">–</div><div class="n" id="tLastN">sem registro</div></div>
+    <div class="kpi"><div class="l">Diferença p/ meta</div><div class="v" id="tDiff">–</div><div class="n" id="tDiffN"></div></div>
+    <div class="kpi"><div class="l">Faltam</div><div class="v" id="tLeft">–</div><div class="n" id="tLeftN"></div></div>
   </section>
   <section class="card">
     <h2>Meta e peso real</h2>
@@ -80,12 +81,19 @@ input.w:focus{outline:2px solid var(--accent);outline-offset:1px}
       <tbody id="rows"></tbody>
     </table>
   </div>
-</main>
+</div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDB_4ScfW9FTB6wS1shu9oVENRalm0uapE",authDomain:"vida-nova-7dd76.firebaseapp.com",projectId:"vida-nova-7dd76",storageBucket:"vida-nova-7dd76.firebasestorage.app",messagingSenderId:"929328584944",appId:"1:929328584944:web:29a6858db243a1f282ca35"};
+const temaBtn=document.getElementById('tema');
+// Mesma convenção do Raio-X (chave 'tema': auto, claro, escuro), então o tema escolhido vale nas duas páginas.
+const TEMAS=['auto','claro','escuro'];let tema='auto';
+try{const t=localStorage.getItem('tema');if(TEMAS.includes(t))tema=t}catch(e){}
+function aplicaTema(){const r=document.documentElement;if(tema==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',tema==='claro'?'light':'dark');temaBtn.textContent='Tema: '+tema}
+aplicaTema();
+temaBtn.addEventListener('click',()=>{tema=TEMAS[(TEMAS.indexOf(tema)+1)%3];try{localStorage.setItem('tema',tema)}catch(e){}aplicaTema();render()});
 const START=Date.UTC(2026,10,9), START_W=101.6, STEP=0.1, GOAL=80, N=217, DAY=86400000;
 const fmt=(n,d=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 let tau=200, pinf=0, e0=0;
