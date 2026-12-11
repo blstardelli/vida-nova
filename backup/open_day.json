@@ -1,1 +1,19 @@
-{"dia":"2026-12-11","label":"11/12","ff":null,"entries":[]}
+{
+ "dia": "2026-12-11",
+ "label": "11/12",
+ "ff": null,
+ "entries": [
+  {
+   "h": 7,
+   "n": "Iogurte Batavo Pense Zero",
+   "k": 56,
+   "p": 5.6,
+   "c": 8.2,
+   "g": 0,
+   "f": 0
+  }
+ ],
+ "janela_fim": "22:58",
+ "ritmo_kcal_h": 108.67,
+ "inicio": "07:58"
+}
