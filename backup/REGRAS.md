@@ -15,7 +15,7 @@ Usuário: Bruno (português, app mobile do Claude, fuso America/Sao_Paulo). Regi
 
 ## FF (Fullness Factor)
 FF = 0,6167 + 41,67·kcal^−0,7 + 0,05·proteína + fibra³/1620 − gordura³/138000 (por 100 g; kcal ≥ 30, proteína ≤ 30, fibra ≤ 12, gordura ≤ 50; limitar a 0,5–5).
-FF do dia = todos os sólidos do dia somados como "um prato" (mais whey), por 100 g, fórmula aplicada uma vez. Líquidos (sucos, leite, água de coco, açaí, azeite, Baly, expresso, óleo) ficam FORA do FF do dia e não têm FF no site.
+FF do dia = todos os sólidos do dia somados como "um prato" (mais whey), por 100 g, fórmula aplicada uma vez. Exceção: o Iogurte Batavo Pense Zero (≈1 g/ml) conta como sólido no FF do dia e tem FF no site (≈4,8). Demais líquidos (sucos, leite, água de coco, açaí, azeite, Baly, expresso, óleo) ficam FORA do FF do dia e não têm FF no site.
 Patinho moído: 219 kcal/100 g nos registros, 171 kcal/100 g (P29, G6) para o FF.
 
 ## Convenções nutricionais
