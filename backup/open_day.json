@@ -1,1 +1,37 @@
-{"dia":"2026-12-12","label":"12/12","ff":null,"entries":[]}
+{
+ "dia": "2026-12-12",
+ "label": "12/12",
+ "ff": 2.65,
+ "entries": [
+  {
+   "h": 4,
+   "n": "Iogurte Batavo Pense Zero",
+   "k": 50,
+   "p": 5.0,
+   "c": 7.4,
+   "g": 0,
+   "f": 0
+  },
+  {
+   "h": 4,
+   "n": "Pão francês",
+   "k": 150,
+   "p": 4,
+   "c": 29.3,
+   "g": 1.6,
+   "f": 1.2
+  },
+  {
+   "h": 4,
+   "n": "Creme de ricota light",
+   "k": 27,
+   "p": 1.8,
+   "c": 1.5,
+   "g": 1.5,
+   "f": 0
+  }
+ ],
+ "janela_fim": "19:26",
+ "ritmo_kcal_h": 108.67,
+ "inicio": "04:26"
+}
