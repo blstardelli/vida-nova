@@ -52,6 +52,7 @@ tr.today td{background:var(--today)}
 tr.today td:first-child{font-weight:700}
 input.w{width:76px;font:inherit;font-size:14px;text-align:right;padding:5px 8px;border:1px solid var(--grid);border-radius:8px;background:var(--bg);color:var(--fg)}
 input.w:focus{outline:2px solid var(--blue);outline-offset:1px}
+input.dt{width:auto}
 .ok{color:var(--green)} .no{color:var(--orange)}
 </style>
 </head>
@@ -59,7 +60,7 @@ input.w:focus{outline:2px solid var(--blue);outline-offset:1px}
 <div class="wrap">
   <div class="top"><h1>Peso na balança</h1><div class="topbtns"><a class="btnlink" href="https://blstardelli.github.io/vida-nova/">← Raio-X</a><button id="tema" type="button">Tema: auto</button></div></div>
   <header>
-    <p class="sub">De 101,6 kg a 80 kg desde 09/11/2026, com queda mais rápida no início e mais lenta depois (curva exponencial, como no modelo de Hall et al., 2011). Meta prevista: <b id="goalDate">13/06/2027</b>.</p>
+    <p class="sub">De 101,6 kg a <b id="goalKg">80</b> kg desde 09/11/2026, com queda mais rápida no início e mais lenta depois (curva exponencial, como no modelo de Hall et al., 2011). Meta prevista: <b id="goalDate">13/06/2027</b>.</p>
   </header>
   <section class="kpis" aria-label="Resumo">
     <div class="kpi"><div class="l">Meta de hoje</div><div class="v" id="tTarget">–</div><div class="n" id="tTargetN"></div></div>
@@ -72,6 +73,7 @@ input.w:focus{outline:2px solid var(--blue);outline-offset:1px}
     <svg id="chart" viewBox="0 0 700 260" role="img" aria-label="Gráfico da meta e do peso real"></svg>
     <div class="legend"><span><i style="background:var(--muted)"></i>Meta</span><span><i style="background:var(--accent)"></i>Peso real</span></div>
   </section>
+  <div class="tau"><label for="goal">Peso alvo (kg)</label><input id="goal" class="w" type="text" inputmode="decimal"><label for="endDate">Data final</label><input id="endDate" class="w dt" type="date" min="2026-12-09" max="2031-01-01"></div>
   <div class="tau"><label for="tau">Curvatura τ (dias)</label><input id="tau" class="w" type="text" inputmode="numeric"><span id="rateInfo" class="st"></span></div>
   <div class="bar"><button id="bLogin" type="button">Entrar com Google</button><button id="bExp" type="button">Exportar backup</button><label class="btn" for="fImp">Importar backup</label><input id="fImp" type="file" accept="application/json,.json" hidden></div>
   <div class="st" id="status" aria-live="polite"></div>
@@ -94,7 +96,12 @@ try{const t=localStorage.getItem('tema');if(TEMAS.includes(t))tema=t}catch(e){}
 function aplicaTema(){const r=document.documentElement;if(tema==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',tema==='claro'?'light':'dark');temaBtn.textContent='Tema: '+tema}
 aplicaTema();
 temaBtn.addEventListener('click',()=>{tema=TEMAS[(TEMAS.indexOf(tema)+1)%3];try{localStorage.setItem('tema',tema)}catch(e){}aplicaTema();render()});
-const START=Date.UTC(2026,10,9), START_W=101.6, STEP=0.1, GOAL=80, N=217, DAY=86400000;
+const START=Date.UTC(2026,10,9), START_W=101.6, DAY=86400000;
+let GOAL=80, N=217; // peso alvo e número de dias (dia 0 até a data final)
+const endIdx=str=>Math.round((Date.parse(str+'T00:00:00Z')-START)/DAY);
+const endStr=()=>new Date(START+(N-1)*DAY).toISOString().slice(0,10);
+function setPlano(goal,end){const g=parseFloat(goal),n=endIdx(end)+1;if(!isFinite(g)||g<40||g>=START_W||!isFinite(n)||n<31||n>1500)return false;GOAL=Math.round(g*10)/10;N=n;return true}
+try{const p=JSON.parse(localStorage.getItem('plano')||'null');if(p)setPlano(p.goal,p.end)}catch(e){}
 const fmt=(n,d=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 let tau=200, pinf=0, e0=0;
 function setTau(t){tau=Math.min(2000,Math.max(30,t));e0=Math.exp(-(N-1)/tau);pinf=(GOAL-START_W*e0)/(1-e0);}
@@ -126,7 +133,9 @@ function mkInput(i,f){
   inp.addEventListener('change',()=>save(i,f,inp.value));
   td.appendChild(inp);inputs[i]=inputs[i]||{};inputs[i][f.k]=inp;return td;
 }
-for(let i=0;i<N;i++){
+function buildRows(){
+ tbody.textContent='';inputs.length=0;diffs.length=0;metaCells.length=0;
+ for(let i=0;i<N;i++){
   const tr=document.createElement('tr'); if(i===T)tr.className='today'; tr.id='r'+i;
   [i,dbr(i),fmt(plan(i))].forEach((t,k)=>{const td=document.createElement('td');td.textContent=t;if(k===1)td.className='date';tr.appendChild(td)});
   tr.appendChild(mkInput(i,F[0]));
@@ -135,6 +144,8 @@ for(let i=0;i<N;i++){
   metaCells[i]=tr.children[2];
   tbody.appendChild(tr);
 }
+}
+buildRows();
 function parse(v,f){const n=parseFloat(String(v).replace(',','.'));if(!isFinite(n)||n<f.min||n>f.max)return null;const m=Math.pow(10,f.d);return Math.round(n*m)/m}
 async function save(i,f,v){
   const r=recs[i]=recs[i]||{};
@@ -150,6 +161,7 @@ async function save(i,f,v){
 }
 function render(){
   weights={};
+  document.getElementById('goalKg').textContent=fmt(GOAL);document.getElementById('goalDate').textContent=dbr(N-1);
   for(let i=0;i<N;i++)metaCells[i].textContent=fmt(plan(i));
   document.getElementById('rateInfo').textContent='Ritmo previsto: '+fmt(rateAt(0),0)+' g/dia no início, '+fmt(rateAt(N-1),0)+' g/dia no fim.';
   for(let i=0;i<N;i++){
@@ -180,11 +192,11 @@ function render(){
   chart(keys);
 }
 function chart(keys){
-  const W=700,H=260,L=44,R=12,Tp=12,B=26,mn=78,mx=104;
+  const W=700,H=260,L=44,R=12,Tp=12,B=26,mn=Math.floor((GOAL-2)/4)*4,mx=Math.ceil((START_W+2)/4)*4;
   const x=i=>L+(W-L-R)*i/(N-1), y=v=>Tp+(H-Tp-B)*(mx-v)/(mx-mn);
   let s='';
-  for(let v=80;v<=104;v+=4){s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`}
-  [0,60,120,180,216].forEach(i=>{s+=`<text x="${x(i)}" y="${H-8}" text-anchor="${i===0?'start':i===216?'end':'middle'}" font-size="11" fill="var(--muted)">${dbr(i).slice(0,5)}</text>`});
+  for(let v=mn+0;v<=mx;v+=4){s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`}
+  [0,Math.round((N-1)/4),Math.round((N-1)/2),Math.round(3*(N-1)/4),N-1].forEach(i=>{s+=`<text x="${x(i)}" y="${H-8}" text-anchor="${i===0?'start':i===N-1?'end':'middle'}" font-size="11" fill="var(--muted)">${dbr(i).slice(0,5)}</text>`});
   s+=`<polyline fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" points="${Array.from({length:N},(_,i)=>x(i)+','+y(plan(i))).join(' ')}"/>`;
   if(keys.length){
     s+=`<polyline fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" points="${keys.map(i=>x(i)+','+y(weights[i])).join(' ')}"/>`;
@@ -198,14 +210,26 @@ render();
 let app,auth,db,uid=null,unsub=null;
 const loginBtn=document.getElementById('bLogin');
 try{const raw=localStorage.getItem('registros');if(raw)recs=JSON.parse(raw)||{}}catch(e){}
-document.getElementById('tau').value=String(Math.round(tau));
-document.getElementById('tau').addEventListener('change',async e=>{
+const elTau=document.getElementById('tau'),elGoal=document.getElementById('goal'),elEnd=document.getElementById('endDate');
+function syncCfgInputs(){elTau.value=String(Math.round(tau));elGoal.value=fmt(GOAL);elEnd.value=endStr()}
+syncCfgInputs();
+async function saveCfg(){
+  try{localStorage.setItem('tau',String(tau));localStorage.setItem('plano',JSON.stringify({goal:GOAL,end:endStr()}))}catch(x){}
+  try{if(uid)await setDoc(doc(db,'users',uid,'dias','cfg'),{tau,goal:GOAL,end:endStr()})}catch(x){}
+}
+function applyPlano(){setTau(tau);buildRows();syncCfgInputs();render()}
+elTau.addEventListener('change',async e=>{
   const t=parseFloat(String(e.target.value).replace(',','.'));
   if(!isFinite(t)||t<30||t>2000){status.textContent='Use um valor de τ entre 30 e 2000 dias.';e.target.value=String(Math.round(tau));return}
-  setTau(t);try{localStorage.setItem('tau',String(t))}catch(x){}render();
-  try{if(uid)await setDoc(doc(db,'users',uid,'dias','cfg'),{tau:t})}catch(x){}
-  status.textContent='Curva atualizada.';
+  setTau(t);render();await saveCfg();status.textContent='Curva atualizada.';
 });
+function mudaPlano(){
+  const g=parseFloat(String(elGoal.value).replace(',','.')),end=elEnd.value;
+  const oldG=GOAL,oldN=N;
+  if(!setPlano(g,end)){GOAL=oldG;N=oldN;syncCfgInputs();status.textContent='Use um peso alvo entre 40 kg e menos de 101,6 kg e uma data final pelo menos 30 dias depois de 09/11/2026.';return}
+  applyPlano();saveCfg();status.textContent='Meta atualizada.';
+}
+elGoal.addEventListener('change',mudaPlano);elEnd.addEventListener('change',mudaPlano);
 render();
 try{
   app=initializeApp(firebaseConfig);auth=getAuth(app);
@@ -221,9 +245,11 @@ if(auth)onAuthStateChanged(auth,u=>{
   uid=u.uid;loginBtn.textContent='Sair ('+(u.email||'conta')+')';status.textContent='Carregando…';
   let first=true;
   unsub=onSnapshot(collection(db,'users',uid,'dias'),snap=>{
-    const cloud={};let cfgTau=null;snap.forEach(d=>{const r=d.data();if(d.id==='cfg'&&r&&typeof r.tau==='number')cfgTau=r.tau;if(r&&typeof r.idx==='number'){const o={};F.forEach(f=>{if(typeof r[f.k]==='number')o[f.k]=r[f.k]});if(Object.keys(o).length)cloud[r.idx]=o}});
+    const cloud={};let cfgTau=null,cfgPlano=null;snap.forEach(d=>{const r=d.data();if(d.id==='cfg'&&r){if(typeof r.tau==='number')cfgTau=r.tau;if(r.goal!==undefined&&r.end)cfgPlano=r}if(r&&typeof r.idx==='number'){const o={};F.forEach(f=>{if(typeof r[f.k]==='number')o[f.k]=r[f.k]});if(Object.keys(o).length)cloud[r.idx]=o}});
     if(first){first=false;pushLocalMissing(cloud);Object.keys(recs).forEach(k=>{if(!cloud[k])cloud[k]=recs[k]})}
-    if(cfgTau!==null&&cfgTau>=30){setTau(cfgTau);document.getElementById('tau').value=String(Math.round(tau));try{localStorage.setItem('tau',String(tau))}catch(x){}}
+    if(cfgPlano&&setPlano(cfgPlano.goal,cfgPlano.end)){buildRows()}
+    if(cfgTau!==null&&cfgTau>=30)tau=Math.min(2000,Math.max(30,cfgTau));
+    setTau(tau);syncCfgInputs();try{localStorage.setItem('tau',String(tau));localStorage.setItem('plano',JSON.stringify({goal:GOAL,end:endStr()}))}catch(x){}
     recs=cloud;try{localStorage.setItem('registros',JSON.stringify(recs))}catch(e){}
     render();status.textContent='Sincronizado.';
   },err=>{status.textContent='Sem permissão ou sem conexão com o banco. Confira as regras do Firestore.'});
