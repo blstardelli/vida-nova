@@ -44,3 +44,5 @@ Patinho moído: 219 kcal/100 g nos registros, 171 kcal/100 g (P29, G6) para o FF
 Dados fechados: 11/11 a 17/12. Dia aberto: ver `open_day.json` (18/12, sem registros ainda, sem registros ainda). Para fechar um dia: `python3 publish_open_day.py --fechar` e depois `./push_repo.sh`, e zerar `open_day.json` para o próximo dia.
 
 - Site (02/12/2026): filtro de mês (padrão = mês vigente), datas na vertical nos gráficos e barras de kcal/saldo clicáveis como filtro de dias (botão 'Limpar dias').
+
+- Combo whey a partir de 18/12/2026: 30 g de whey Black Skull 100% HD Cookies & Cream (111 kcal, P20,3 C6,1 G0,6; fonte FatSecret) + 150 ml de leite (89 kcal, P5 C7,5 G4,7) = 200 kcal (P25,3 C13,6 G5,3). No prato do FF entra só a parte do whey (30 g, 111 kcal, P20,3, G0,6). Combos de dias anteriores seguem com 212 kcal.
