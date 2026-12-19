@@ -1,1 +1,19 @@
-{"dia":"2026-12-19","label":"19/12","ff":null,"entries":[]}
+{
+ "dia": "2026-12-19",
+ "label": "19/12",
+ "ff": 2.29,
+ "entries": [
+  {
+   "h": 8,
+   "n": "Queijo canastra",
+   "k": 144,
+   "p": 9.4,
+   "c": 0.4,
+   "g": 11.7,
+   "f": 0
+  }
+ ],
+ "inicio": "08:59",
+ "janela_fim": "23:59",
+ "ritmo_kcal_h": 110.0
+}
