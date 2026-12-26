@@ -82,19 +82,19 @@ $('entrar').onclick=()=>{const v=$('senha').value;if(!v)return;senha=v;try{local
 $('senha').addEventListener('keydown',e=>{if(e.key==='Enter')$('entrar').click()});
 $('f').onsubmit=e=>{e.preventDefault();const t=$('msg').value.trim();if(!t||!senha)return;bolha(t,'eu');$('msg').value='';enviar(t)};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,ouvindo=false,base='',final='';
+let rec=null,ouvindo=false,base='',final='',timer=null,ditou=false,falhou=false;
 function micEstado(on){ouvindo=on;const m=$('mic');m.classList.toggle('on',on);m.textContent=on?'⏹':'🎤';m.setAttribute('aria-label',on?'Parar de ditar':'Ditar')}
 function limpa(t){return t.replace(/\s+/g,' ').replace(/\bgramas?\b/gi,'g').replace(/(\d)\s+g\b/g,'$1g').replace(/(\d)\s*(mililitros?|ml)\b/gi,'$1ml').trim()}
 if(SR){
   $('mic').onclick=()=>{
     if(ouvindo){rec&&rec.stop();return}
     rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
-    base=$('msg').value.trim();final='';
+    base=$('msg').value.trim();final='';ditou=false;falhou=false;
     rec.onstart=()=>micEstado(true);
     rec.onresult=e=>{let parcial='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)final+=' '+t;else parcial+=t}
-      $('msg').value=limpa((base+' '+final+' '+parcial))};
-    rec.onerror=e=>{micEstado(false);if(e.error==='not-allowed'||e.error==='service-not-allowed')bolha('O navegador bloqueou o microfone. Libere o acesso no cadeado ao lado do endereço.','erro');else if(e.error!=='no-speech'&&e.error!=='aborted')bolha('Não consegui ouvir ('+e.error+'). Tente de novo.','erro')};
-    rec.onend=()=>{micEstado(false);$('msg').value=limpa($('msg').value);$('msg').focus()};
+      $('msg').value=limpa((base+' '+final+' '+parcial));ditou=true;clearTimeout(timer);timer=setTimeout(()=>{rec&&rec.stop()},2500)};
+    rec.onerror=e=>{falhou=true;clearTimeout(timer);micEstado(false);if(e.error==='not-allowed'||e.error==='service-not-allowed')bolha('O navegador bloqueou o microfone. Libere o acesso no cadeado ao lado do endereço.','erro');else if(e.error!=='no-speech'&&e.error!=='aborted')bolha('Não consegui ouvir ('+e.error+'). Tente de novo.','erro')};
+    rec.onend=()=>{clearTimeout(timer);micEstado(false);$('msg').value=limpa($('msg').value);if(ditou&&!falhou&&$('msg').value&&senha)$('f').requestSubmit();else $('msg').focus()};
     try{rec.start()}catch(err){micEstado(false)}
   };
 }else $('mic').hidden=true;
