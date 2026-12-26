@@ -8,6 +8,7 @@
 :root{--bg:#fcfcfb;--panel:#fff;--fg:#0b0b0b;--muted:#52514e;--line:#e1e0db;--blue:#2a78d6;--red:#e34948;--green:#1baf7a}
 @media(prefers-color-scheme:dark){:root{--bg:#121212;--panel:#1c1c1c;--fg:#f2f1ee;--muted:#a9a8a3;--line:#33322f;--blue:#5aa0ee;--red:#ef6a69;--green:#3cc795}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;display:flex;flex-direction:column;height:100dvh}
 header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
 h1{font-family:Georgia,serif;font-weight:400;font-size:22px;margin:0}
@@ -67,7 +68,7 @@ function mostrarLogin(aviso){$('login').hidden=false;$('f').hidden=true;if(aviso
 function iniciar(){$('login').hidden=true;$('f').hidden=false;$('msg').focus()}
 $('entrar').onclick=()=>{const v=$('senha').value;if(!v)return;senha=v;try{localStorage.setItem('vn_senha',v)}catch(e){}$('senha').value='';iniciar()};
 $('senha').addEventListener('keydown',e=>{if(e.key==='Enter')$('entrar').click()});
-$('f').onsubmit=e=>{e.preventDefault();const t=$('msg').value.trim();if(!t)return;bolha(t,'eu');$('msg').value='';enviar(t)};
+$('f').onsubmit=e=>{e.preventDefault();const t=$('msg').value.trim();if(!t||!senha)return;bolha(t,'eu');$('msg').value='';enviar(t)};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){$('mic').onclick=()=>{const s=new SR();s.lang='pt-BR';s.onresult=e=>{$('msg').value=e.results[0][0].transcript};s.start()}}else $('mic').hidden=true;
 if(senha)iniciar();else mostrarLogin();
