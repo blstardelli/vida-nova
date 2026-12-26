@@ -61,7 +61,7 @@ async function enviar(mensagem,escolha){
     if(j.itens){const p=document.createElement('div');p.className='note';p.style.cssText='font-size:12.5px;color:var(--muted);margin-top:8px;white-space:pre-wrap';p.textContent=j.itens;b.appendChild(p)}
     if(j.fechado){const f=j.fechado;tabela(b,[['Dia '+f.label,n0(f.kcal)+' kcal'],['Vs. meta',(f.vs_meta>0?'+':'')+n0(f.vs_meta)+' kcal'],['Saldo vs. gasto',n0(f.saldo)+' kcal'],['Proteína',n1(f.p)+' g'],['Carboidrato',n1(f.c)+' g'],['Gordura',n1(f.g)+' g'],['Fibra',n1(f.fibra)+' g'],['FF',f.ff==null?'—':String(f.ff).replace('.',',')],['Déficit acumulado',n0(f.acumulado.kcal)+' kcal ('+String(f.acumulado.kg).replace('.',',')+' kg)']])}
     if(j.escolha_dia){const o=document.createElement('div');o.className='opts';for(const op of j.opcoes){const x=document.createElement('button');x.textContent=op.rotulo;x.onclick=()=>{o.remove();enviar(mensagem,op.id)};o.appendChild(x)}b.appendChild(o)}
-  }catch(e){b.textContent='Sem conexão com o servidor. Tente de novo.';b.classList.add('erro')}
+  }catch(e){console.error('lancar',e);b.textContent='Sem conexão com o servidor ('+(e&&e.message?e.message:e)+'). Tente de novo.';b.classList.add('erro')}
   log.scrollTop=log.scrollHeight;
 }
 function mostrarLogin(aviso){$('login').hidden=false;$('f').hidden=true;if(aviso)bolha(aviso,'erro')}
