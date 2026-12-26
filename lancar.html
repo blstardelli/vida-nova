@@ -33,7 +33,7 @@ input{font:inherit;font-size:16px;flex:1;padding:9px 12px;border-radius:999px;bo
 <form id="f" hidden><input id="msg" maxlength="600" placeholder="Ex.: 120g de arroz e 3 ovos" autocomplete="off"><button id="mic" type="button" aria-label="Ditar">🎤</button><button class="pri" id="env">Enviar</button></form>
 <div class="rod">Só para lançar refeições</div>
 <script>
-const ENDPOINT='https://vida-nova-chat.netlify.app/.netlify/functions/lancar';
+const ENDPOINT='https://vida-nova.netlify.app/.netlify/functions/lancar';
 const $=id=>document.getElementById(id);
 let senha='';try{senha=localStorage.getItem('vn_senha')||''}catch(e){}
 const log=$('log');
