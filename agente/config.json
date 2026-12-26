@@ -1,0 +1,9 @@
+{
+  "meta_kcal": 2100,
+  "base_kcal": 450,
+  "janela_horas": 15,
+  "gasto_kcal": 2850,
+  "kcal_por_kg": 7700,
+  "modelo": "claude-haiku-5-5",
+  "fuso": "America/Sao_Paulo"
+}
