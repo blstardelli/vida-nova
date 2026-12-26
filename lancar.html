@@ -5,40 +5,52 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lançar refeição</title>
 <style>
-:root{--bg:#fcfcfb;--panel:#fff;--fg:#0b0b0b;--muted:#52514e;--line:#e1e0db;--blue:#2a78d6;--red:#e34948;--green:#1baf7a}
-@media(prefers-color-scheme:dark){:root{--bg:#121212;--panel:#1c1c1c;--fg:#f2f1ee;--muted:#a9a8a3;--line:#33322f;--blue:#5aa0ee;--red:#ef6a69;--green:#3cc795}}
+:root{--bg:#fcfcfb;--panel:#fff;--fg:#0b0b0b;--muted:#52514e;--line:#e1e0db;--grid:#e6e5e1;--blue:#2a78d6;--red:#e34948;--orange:#eb6834;--green:#1baf7a;--mutedbar:#c9c8c3;--purple:#8a55cf}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--bg:#121212;--panel:#1c1c1c;--fg:#f2f1ee;--muted:#a9a8a3;--line:#33322f;--grid:#2c2b29;--blue:#5aa0ee;--red:#ef6a69;--orange:#f08a5c;--green:#3cc795;--mutedbar:#45443f;--purple:#b08af0}}
+:root[data-theme=dark]{--bg:#121212;--panel:#1c1c1c;--fg:#f2f1ee;--muted:#a9a8a3;--line:#33322f;--grid:#2c2b29;--blue:#5aa0ee;--red:#ef6a69;--orange:#f08a5c;--green:#3cc795;--mutedbar:#45443f;--purple:#b08af0}
+:root[data-theme=light]{--bg:#fcfcfb;--panel:#fff;--fg:#0b0b0b;--muted:#52514e;--line:#e1e0db;--grid:#e6e5e1;--blue:#2a78d6;--red:#e34948;--orange:#eb6834;--green:#1baf7a;--mutedbar:#c9c8c3;--purple:#8a55cf}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;display:flex;flex-direction:column;height:100dvh}
-header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
-h1{font-family:Georgia,serif;font-weight:400;font-size:22px;margin:0}
-a.btn,button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;text-decoration:none}
-button.pri{background:var(--fg);color:var(--bg)}
-#log{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;max-width:700px;width:100%;margin:0 auto}
-.m{padding:9px 12px;border-radius:14px;max-width:88%;white-space:pre-wrap;border:1px solid var(--line);background:var(--panel)}
-.m.eu{align-self:flex-end;background:var(--fg);color:var(--bg);border-color:var(--fg)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:28px;margin:0 0 6px}
+.sub{margin:0 0 16px;color:var(--muted)}
+.topbtns{display:flex;gap:8px;margin-top:4px}
+a.btnlink,button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;text-decoration:none;white-space:nowrap}
+button.on{background:var(--fg);color:var(--bg)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+#log{display:flex;flex-direction:column;gap:12px;min-height:200px}
+.m{padding:12px 14px;border-radius:12px;max-width:92%;white-space:pre-wrap;border:1px solid var(--line);background:var(--bg)}
+.m.eu{align-self:flex-end;background:var(--fg);color:var(--bg);border-color:var(--fg);white-space:pre-wrap}
 .m.erro{border-color:var(--red);color:var(--red)}
-table{border-collapse:collapse;font-size:13.5px;width:100%;margin-top:6px;font-variant-numeric:tabular-nums}
-td{padding:3px 6px;border-top:1px solid var(--line)}td+td{text-align:right}
+table{border-collapse:collapse;font-size:13.5px;width:100%;margin-top:8px;font-variant-numeric:tabular-nums}
+td{padding:4px 6px;border-top:1px solid var(--line)}td+td{text-align:right}
 .opts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-form{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line);max-width:700px;width:100%;margin:0 auto}
-input{font:inherit;font-size:16px;flex:1;padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);min-width:0}
-.rod{font-size:12px;color:var(--muted);text-align:center;padding:0 0 8px}
-#login{padding:24px 16px;max-width:420px;margin:0 auto;display:flex;gap:8px}
+.nota{font-size:12.5px;color:var(--muted);margin-top:8px;white-space:pre-wrap}
+.entrada{position:sticky;bottom:8px;margin-top:12px;padding:10px 12px;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+form{display:flex;gap:8px}
+input{font:inherit;font-size:16px;flex:1;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-width:0}
+#login{display:flex;gap:8px}
+.rod{font-size:12.5px;color:var(--muted);margin:10px 0 0;text-align:center}
 </style>
 </head>
 <body>
-<header><h1>Lançar refeição</h1><a class="btn" href="index.html">Painel</a></header>
-<div id="login" hidden><input id="senha" type="password" placeholder="Senha" autocomplete="current-password"><button class="pri" id="entrar" type="button">Entrar</button></div>
-<div id="log" aria-live="polite"></div>
-<form id="f" hidden><input id="msg" maxlength="600" placeholder="Ex.: 120g de arroz e 3 ovos" autocomplete="off"><button id="mic" type="button" aria-label="Ditar">🎤</button><button class="pri" id="env">Enviar</button></form>
-<div class="rod">Só para lançar refeições</div>
+<div class="wrap">
+<div class="top"><h1>Lançar refeição</h1><div class="topbtns"><a class="btnlink" href="index.html">Painel</a><a class="btnlink" href="https://blstardelli.github.io/vida-nova/peso.html">Peso</a><button id="tema" type="button" aria-label="Mudar tema"></button></div></div>
+<p class="sub">Escreva o que comeu, como no chat. Só para lançar refeições.</p>
+<section class="card"><div id="log" aria-live="polite"></div></section>
+<section class="card entrada">
+<div id="login" hidden><input id="senha" type="password" placeholder="Senha" autocomplete="current-password"><button class="on" id="entrar" type="button">Entrar</button></div>
+<form id="f" hidden><input id="msg" maxlength="600" placeholder="Ex.: 120g de arroz e 3 ovos" autocomplete="off"><button id="mic" type="button" aria-label="Ditar">🎤</button><button class="on" id="env">Enviar</button></form>
+</section>
+</div>
 <script>
 const ENDPOINT='https://vida-nova.netlify.app/.netlify/functions/lancar';
 const $=id=>document.getElementById(id);
 let senha='';try{senha=localStorage.getItem('vn_senha')||''}catch(e){}
 const log=$('log');
-function bolha(txt,cls){const d=document.createElement('div');d.className='m '+(cls||'');d.textContent=txt;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function bolha(txt,cls){const d=document.createElement('div');d.className='m '+(cls||'');d.textContent=txt;log.appendChild(d);window.scrollTo(0,document.body.scrollHeight);return d}
 const n0=x=>Math.round(x).toLocaleString('pt-BR'),n1=x=>(Math.round(x*10)/10).toLocaleString('pt-BR');
 function tabela(el,linhas){const t=document.createElement('table');for(const [a,b] of linhas){const r=t.insertRow();r.insertCell().textContent=a;r.insertCell().textContent=b}el.appendChild(t)}
 function ritmo(r){
@@ -58,11 +70,11 @@ async function enviar(mensagem,escolha){
     b.textContent=j.texto||'';
     if(!r.ok)b.classList.add('erro');
     if(j.resumo)tabela(b,ritmo(j.resumo));
-    if(j.itens){const p=document.createElement('div');p.className='note';p.style.cssText='font-size:12.5px;color:var(--muted);margin-top:8px;white-space:pre-wrap';p.textContent=j.itens;b.appendChild(p)}
+    if(j.itens){const p=document.createElement('div');p.className='nota';p.textContent=j.itens;b.appendChild(p)}
     if(j.fechado){const f=j.fechado;tabela(b,[['Dia '+f.label,n0(f.kcal)+' kcal'],['Vs. meta',(f.vs_meta>0?'+':'')+n0(f.vs_meta)+' kcal'],['Saldo vs. gasto',n0(f.saldo)+' kcal'],['Proteína',n1(f.p)+' g'],['Carboidrato',n1(f.c)+' g'],['Gordura',n1(f.g)+' g'],['Fibra',n1(f.fibra)+' g'],['FF',f.ff==null?'—':String(f.ff).replace('.',',')],['Déficit acumulado',n0(f.acumulado.kcal)+' kcal ('+String(f.acumulado.kg).replace('.',',')+' kg)']])}
     if(j.escolha_dia){const o=document.createElement('div');o.className='opts';for(const op of j.opcoes){const x=document.createElement('button');x.textContent=op.rotulo;x.onclick=()=>{o.remove();enviar(mensagem,op.id)};o.appendChild(x)}b.appendChild(o)}
   }catch(e){console.error('lancar',e);b.textContent='Sem conexão com o servidor ('+(e&&e.message?e.message:e)+'). Tente de novo.';b.classList.add('erro')}
-  log.scrollTop=log.scrollHeight;
+  window.scrollTo(0,document.body.scrollHeight);
 }
 function mostrarLogin(aviso){$('login').hidden=false;$('f').hidden=true;if(aviso)bolha(aviso,'erro')}
 function iniciar(){$('login').hidden=true;$('f').hidden=false;$('msg').focus()}
@@ -71,6 +83,11 @@ $('senha').addEventListener('keydown',e=>{if(e.key==='Enter')$('entrar').click()
 $('f').onsubmit=e=>{e.preventDefault();const t=$('msg').value.trim();if(!t||!senha)return;bolha(t,'eu');$('msg').value='';enviar(t)};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){$('mic').onclick=()=>{const s=new SR();s.lang='pt-BR';s.onresult=e=>{$('msg').value=e.results[0][0].transcript};s.start()}}else $('mic').hidden=true;
+const TEMAS=['auto','claro','escuro'];let tema='auto';
+try{const t=localStorage.getItem('tema');if(TEMAS.includes(t))tema=t}catch(e){}
+function aplicaTema(){const r=document.documentElement;if(tema==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',tema==='claro'?'light':'dark');$('tema').textContent='Tema: '+tema}
+$('tema').onclick=()=>{tema=TEMAS[(TEMAS.indexOf(tema)+1)%3];try{localStorage.setItem('tema',tema)}catch(e){}aplicaTema()};
+aplicaTema();
 if(senha)iniciar();else mostrarLogin();
 </script>
 </body>
