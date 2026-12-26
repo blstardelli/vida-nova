@@ -52,7 +52,7 @@ function ritmo(r){
 async function enviar(mensagem,escolha){
   const b=bolha('Lançando…','');
   try{
-    const r=await fetch(ENDPOINT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({senha,mensagem,escolha})});
+    const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({senha,mensagem,escolha})});
     const j=await r.json();
     if(r.status===401){b.remove();try{localStorage.removeItem('vn_senha')}catch(e){}senha='';mostrarLogin('Senha incorreta.');return}
     b.textContent=j.texto||'';
