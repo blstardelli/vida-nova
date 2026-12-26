@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lançar refeição</title>
+<style>
+:root{--bg:#fcfcfb;--panel:#fff;--fg:#0b0b0b;--muted:#52514e;--line:#e1e0db;--blue:#2a78d6;--red:#e34948;--green:#1baf7a}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--panel:#1c1c1c;--fg:#f2f1ee;--muted:#a9a8a3;--line:#33322f;--blue:#5aa0ee;--red:#ef6a69;--green:#3cc795}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;display:flex;flex-direction:column;height:100dvh}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+h1{font-family:Georgia,serif;font-weight:400;font-size:22px;margin:0}
+a.btn,button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;text-decoration:none}
+button.pri{background:var(--fg);color:var(--bg)}
+#log{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;max-width:700px;width:100%;margin:0 auto}
+.m{padding:9px 12px;border-radius:14px;max-width:88%;white-space:pre-wrap;border:1px solid var(--line);background:var(--panel)}
+.m.eu{align-self:flex-end;background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.m.erro{border-color:var(--red);color:var(--red)}
+table{border-collapse:collapse;font-size:13.5px;width:100%;margin-top:6px;font-variant-numeric:tabular-nums}
+td{padding:3px 6px;border-top:1px solid var(--line)}td+td{text-align:right}
+.opts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+form{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line);max-width:700px;width:100%;margin:0 auto}
+input{font:inherit;font-size:16px;flex:1;padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);min-width:0}
+.rod{font-size:12px;color:var(--muted);text-align:center;padding:0 0 8px}
+#login{padding:24px 16px;max-width:420px;margin:0 auto;display:flex;gap:8px}
+</style>
+</head>
+<body>
+<header><h1>Lançar refeição</h1><a class="btn" href="index.html">Painel</a></header>
+<div id="login" hidden><input id="senha" type="password" placeholder="Senha" autocomplete="current-password"><button class="pri" id="entrar" type="button">Entrar</button></div>
+<div id="log" aria-live="polite"></div>
+<form id="f" hidden><input id="msg" maxlength="600" placeholder="Ex.: 120g de arroz e 3 ovos" autocomplete="off"><button id="mic" type="button" aria-label="Ditar">🎤</button><button class="pri" id="env">Enviar</button></form>
+<div class="rod">Só para lançar refeições</div>
+<script>
+const ENDPOINT='https://vida-nova-chat.netlify.app/.netlify/functions/lancar';
+const $=id=>document.getElementById(id);
+let senha='';try{senha=localStorage.getItem('vn_senha')||''}catch(e){}
+const log=$('log');
+function bolha(txt,cls){const d=document.createElement('div');d.className='m '+(cls||'');d.textContent=txt;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+const n0=x=>Math.round(x).toLocaleString('pt-BR'),n1=x=>(Math.round(x*10)/10).toLocaleString('pt-BR');
+function tabela(el,linhas){const t=document.createElement('table');for(const [a,b] of linhas){const r=t.insertRow();r.insertCell().textContent=a;r.insertCell().textContent=b}el.appendChild(t)}
+function ritmo(r){
+  const dif=r.diferenca;
+  const L=[['Janela de hoje',r.janela||'—'],['Consumido',n0(r.consumido)+' kcal'],['Esperado no ritmo',n0(r.esperado)+' kcal'],
+   ['Diferença',n0(Math.abs(dif))+' kcal '+(dif>0?'acima':'abaixo')],['Falta para '+n0(r.meta),n0(r.falta)+' kcal'],
+   ['FF do dia',r.ff==null?'—':n1(r.ff).replace(/^(\d+),?(\d*)$/,(m,a,b)=>a+','+(b+'00').slice(0,2))],['Fibra',n1(r.fibra)+' g'],['Proteína',n1(r.p)+' g'],['Carboidrato',n1(r.c)+' g'],['Gordura',n1(r.g)+' g']];
+  if(r.decorrido_h!=null){const h=Math.floor(r.decorrido_h),m=Math.round((r.decorrido_h-h)*60);L.splice(1,0,['Tempo decorrido',h+'h'+String(m).padStart(2,'0')])}
+  return L;
+}
+async function enviar(mensagem,escolha){
+  const b=bolha('Lançando…','');
+  try{
+    const r=await fetch(ENDPOINT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({senha,mensagem,escolha})});
+    const j=await r.json();
+    if(r.status===401){b.remove();try{localStorage.removeItem('vn_senha')}catch(e){}senha='';mostrarLogin('Senha incorreta.');return}
+    b.textContent=j.texto||'';
+    if(!r.ok)b.classList.add('erro');
+    if(j.resumo)tabela(b,ritmo(j.resumo));
+    if(j.itens){const p=document.createElement('div');p.className='note';p.style.cssText='font-size:12.5px;color:var(--muted);margin-top:8px;white-space:pre-wrap';p.textContent=j.itens;b.appendChild(p)}
+    if(j.fechado){const f=j.fechado;tabela(b,[['Dia '+f.label,n0(f.kcal)+' kcal'],['Vs. meta',(f.vs_meta>0?'+':'')+n0(f.vs_meta)+' kcal'],['Saldo vs. gasto',n0(f.saldo)+' kcal'],['Proteína',n1(f.p)+' g'],['Carboidrato',n1(f.c)+' g'],['Gordura',n1(f.g)+' g'],['Fibra',n1(f.fibra)+' g'],['FF',f.ff==null?'—':String(f.ff).replace('.',',')],['Déficit acumulado',n0(f.acumulado.kcal)+' kcal ('+String(f.acumulado.kg).replace('.',',')+' kg)']])}
+    if(j.escolha_dia){const o=document.createElement('div');o.className='opts';for(const op of j.opcoes){const x=document.createElement('button');x.textContent=op.rotulo;x.onclick=()=>{o.remove();enviar(mensagem,op.id)};o.appendChild(x)}b.appendChild(o)}
+  }catch(e){b.textContent='Sem conexão com o servidor. Tente de novo.';b.classList.add('erro')}
+  log.scrollTop=log.scrollHeight;
+}
+function mostrarLogin(aviso){$('login').hidden=false;$('f').hidden=true;if(aviso)bolha(aviso,'erro')}
+function iniciar(){$('login').hidden=true;$('f').hidden=false;$('msg').focus()}
+$('entrar').onclick=()=>{const v=$('senha').value;if(!v)return;senha=v;try{localStorage.setItem('vn_senha',v)}catch(e){}$('senha').value='';iniciar()};
+$('senha').addEventListener('keydown',e=>{if(e.key==='Enter')$('entrar').click()});
+$('f').onsubmit=e=>{e.preventDefault();const t=$('msg').value.trim();if(!t)return;bolha(t,'eu');$('msg').value='';enviar(t)};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){$('mic').onclick=()=>{const s=new SR();s.lang='pt-BR';s.onresult=e=>{$('msg').value=e.results[0][0].transcript};s.start()}}else $('mic').hidden=true;
+if(senha)iniciar();else mostrarLogin();
+</script>
+</body>
+</html>
