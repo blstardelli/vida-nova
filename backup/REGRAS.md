@@ -5,7 +5,7 @@ Usuário: Bruno (português, app mobile do Claude, fuso America/Sao_Paulo). Regi
 ## Resposta a cada "+alimento"
 1. kcal e macros (P/C/G/fibra) de cada item e do total da entrada.
 2. Tabela de ritmo: Hora, Janela de hoje, Tempo decorrido, Consumido, Esperado no ritmo, Diferença (acima/abaixo), Falta para a meta, FF do dia, Fibra do dia, Proteína do dia, Carboidrato do dia, Gordura do dia.
-3. Atualizar `backup/open_day.json`, rodar `publish_open_day.py` e enviar o site (index.html) para a `main` do repositório (sem PR). Backup vai junto no mesmo commit.
+3. **Desde 26/12/2026 os lançamentos de comida são feitos SOMENTE pela página Lançar do site** (fonte única: `backup/open_day.json` no repositório; o GitHub Actions reconstrói o site). Neste chat o Claude NÃO lança refeições, não edita `open_day.json` e não envia `index.html`/dados: se o usuário mandar uma refeição aqui, avisar que o lançamento agora é pela página (https://blstardelli.github.io/vida-nova/lancar.html). `./push_repo.sh` envia só regras e scripts; `./sync_repo.sh` traz o estado do repositório para a pasta de trabalho (rodar antes de qualquer consulta ao dia).
 
 ## Ritmo
 - Meta 2.100 kcal (vale daqui para frente, desde 18/12/2026, até o usuário mudar; de 12/12 a 17/12 foi 2.200; de 04/12 a 11/12 foi 2.080; de 01/12 a 03/12 foi 2.200; antes era 2.450). Janela de 15 h a partir do primeiro registro do dia; esperado = 450 kcal no primeiro registro + 116,67 kcal/h ((meta − 450) / janela em horas; ex.: 2.100 em 18h04 = 91,3 kcal/h).
