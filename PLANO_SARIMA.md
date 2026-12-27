@@ -32,16 +32,18 @@ O foco é a engenharia ao redor do modelo, não o SARIMA em si.
 3. **Exploração e seleção de modelos (antes do MLflow)**: script em `experimentos/` que
    compara vários modelos de séries temporais com divisão cronológica em três blocos
    (nunca embaralhar):
-   - **Treino inicial** (mínimo de ~21 dias): o modelo nunca é ajustado com menos que isso.
-   - **Validação por backtesting em janela expansiva** (dias ~22 a ~38): a origem avança
-     dia a dia, o treino cresce junto (os dados passados são reaproveitados, nada fica
-     parado), o modelo é reajustado e prevê 1 a 7 dias à frente. Serve para escolher
-     ordens e hiperparâmetros (ex.: p, d, q do ARIMA) e ranquear os modelos.
-   - **Teste** (só os últimos ~7 dias): bloco intocado, usado **uma única vez**, só com os
-     2 ou 3 finalistas, para a nota final. Se o teste for consultado para ajustar algo,
-     ele deixa de ser teste.
+   - **Treino: 28 dias.** Ajuste dos parâmetros de cada modelo.
+   - **Validação: 7 dias.** Backtesting em janela expansiva: a origem começa no fim do
+     treino e avança dia a dia, o treino cresce junto (28, 29, ... 34 dias), o modelo é
+     reajustado e prevê 1 a 7 dias à frente. Serve para escolher ordens e hiperparâmetros
+     (ex.: p, d, q do ARIMA) e ranquear os modelos.
+   - **Teste: 7 dias.** Bloco intocado, usado **uma única vez**, só com os 2 ou 3
+     finalistas, para a nota final (mesmo backtesting expansivo, partindo de 35 dias).
+     Se o teste for consultado para ajustar algo, ele deixa de ser teste.
+   Divisão 28/7/7 = 42 dias, sempre sobre os **42 dias mais recentes** do histórico.
    Ao escolher o campeão, o modelo final é reajustado com **todos** os dados disponíveis,
-   inclusive os do teste (a nota do teste vale para a escolha, o modelo de produção usa tudo).
+   inclusive validação e teste (a nota do teste vale para a escolha, o de produção usa tudo).
+   Os tamanhos ficam em configuração (YAML), para refazer o estudo quando houver mais dados.
    Regras anti-vazamento: sem informação do futuro nas variáveis (só dados até o dia
    anterior), normalizações ajustadas só no treino, nenhum ajuste de modelo com dados de
    validação ou teste. Métricas: MAE, RMSE e MASE (contra o naive), com comparação ao
