@@ -44,6 +44,12 @@ O foco é a engenharia ao redor do modelo, não o SARIMA em si.
    Ao escolher o campeão, o modelo final é reajustado com **todos** os dados disponíveis,
    inclusive validação e teste (a nota do teste vale para a escolha, o de produção usa tudo).
    Os tamanhos ficam em configuração (YAML), para refazer o estudo quando houver mais dados.
+   **Regra de crescimento:** a divisão acompanha o histórico, mantendo a proporção 4:1:1
+   (treino ≈ 67%, validação ≈ 17%, teste ≈ 17%), com mínimos de 28 dias de treino, 7 de
+   validação e 7 de teste. Exemplos: 42 dias → 28/7/7; 60 → 40/10/10; 90 → 60/15/15;
+   120 → 80/20/20. O estudo é refeito (nova seleção de modelos) a cada 14 dias fechados
+   novos, e a decisão fica registrada em `experimentos/RESULTADOS.md`. A partir de ~90 dias,
+   avaliar também a sazonalidade mensal e mais de um bloco de teste (vários cortes no tempo).
    Regras anti-vazamento: sem informação do futuro nas variáveis (só dados até o dia
    anterior), normalizações ajustadas só no treino, nenhum ajuste de modelo com dados de
    validação ou teste. Métricas: MAE, RMSE e MASE (contra o naive), com comparação ao
