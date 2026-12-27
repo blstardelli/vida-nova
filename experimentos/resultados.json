@@ -20,6 +20,42 @@
  },
  "validacao": [
   {
+   "modelo": "sarimax_fest_100",
+   "familia": "sarimax_festivo",
+   "falhou": false,
+   "mae": 196.2741,
+   "rmse": 343.9636,
+   "mase": 0.4539,
+   "n": 28.0
+  },
+  {
+   "modelo": "regressao_calendario_festivo",
+   "familia": "calendario_festivo",
+   "falhou": false,
+   "mae": 196.5859,
+   "rmse": 340.4987,
+   "mase": 0.4547,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarimax_fest_000",
+   "familia": "sarimax_festivo",
+   "falhou": false,
+   "mae": 197.1688,
+   "rmse": 341.1026,
+   "mase": 0.456,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarimax_fest_001",
+   "familia": "sarimax_festivo",
+   "falhou": false,
+   "mae": 199.4531,
+   "rmse": 343.5251,
+   "mase": 0.4613,
+   "n": 28.0
+  },
+  {
    "modelo": "sarimax_cal_000",
    "familia": "sarimax_calendario",
    "falhou": false,
@@ -32,8 +68,8 @@
    "modelo": "regressao_calendario",
    "familia": "calendario",
    "falhou": false,
-   "mae": 206.4018,
-   "rmse": 343.8008,
+   "mae": 206.3956,
+   "rmse": 343.7856,
    "mase": 0.4774,
    "n": 28.0
   },
@@ -173,6 +209,15 @@
    "n": 28.0
   },
   {
+   "modelo": "regimes_markov_2",
+   "familia": "regimes",
+   "falhou": false,
+   "mae": 243.1571,
+   "rmse": 331.1281,
+   "mase": 0.5624,
+   "n": 28.0
+  },
+  {
    "modelo": "arima_101",
    "familia": "arima",
    "falhou": false,
@@ -260,6 +305,15 @@
    "mae": 259.1412,
    "rmse": 331.6733,
    "mase": 0.5994,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarimax_fest_101",
+   "familia": "sarimax_festivo",
+   "falhou": false,
+   "mae": 259.2377,
+   "rmse": 340.6656,
+   "mase": 0.5996,
    "n": 28.0
   },
   {
@@ -444,27 +498,27 @@
    "n": 28.0
   },
   {
+   "modelo": "sarimax_fest_100",
+   "falhou": false,
+   "mae": 703.126,
+   "rmse": 1055.1438,
+   "mase": 1.6262,
+   "n": 28.0
+  },
+  {
+   "modelo": "regressao_calendario_festivo",
+   "falhou": false,
+   "mae": 710.619,
+   "rmse": 1070.909,
+   "mase": 1.6435,
+   "n": 28.0
+  },
+  {
    "modelo": "sarimax_cal_000",
    "falhou": false,
    "mae": 766.8181,
    "rmse": 1145.729,
    "mase": 1.7735,
-   "n": 28.0
-  },
-  {
-   "modelo": "regressao_calendario",
-   "falhou": false,
-   "mae": 766.8,
-   "rmse": 1145.7165,
-   "mase": 1.7735,
-   "n": 28.0
-  },
-  {
-   "modelo": "ets_hw",
-   "falhou": false,
-   "mae": 785.9421,
-   "rmse": 1154.9157,
-   "mase": 1.8178,
    "n": 28.0
   }
  ],
@@ -476,17 +530,17 @@
   },
   {
    "bloco": "validacao",
+   "modelo": "sarimax_fest_100",
+   "mae_kg": 0.0874
+  },
+  {
+   "bloco": "validacao",
+   "modelo": "regressao_calendario_festivo",
+   "mae_kg": 0.0869
+  },
+  {
+   "bloco": "validacao",
    "modelo": "sarimax_cal_000",
-   "mae_kg": 0.09
-  },
-  {
-   "bloco": "validacao",
-   "modelo": "regressao_calendario",
-   "mae_kg": 0.09
-  },
-  {
-   "bloco": "validacao",
-   "modelo": "ets_hw",
    "mae_kg": 0.09
   },
   {
@@ -496,18 +550,18 @@
   },
   {
    "bloco": "teste",
+   "modelo": "sarimax_fest_100",
+   "mae_kg": 0.1952
+  },
+  {
+   "bloco": "teste",
+   "modelo": "regressao_calendario_festivo",
+   "mae_kg": 0.1971
+  },
+  {
+   "bloco": "teste",
    "modelo": "sarimax_cal_000",
    "mae_kg": 0.2072
-  },
-  {
-   "bloco": "teste",
-   "modelo": "regressao_calendario",
-   "mae_kg": 0.2073
-  },
-  {
-   "bloco": "teste",
-   "modelo": "ets_hw",
-   "mae_kg": 0.2097
   }
  ],
  "veredito": {
@@ -517,11 +571,16 @@
   "mae_baseline_teste": 770.122448979592,
   "folga_minima_pct": 5.0,
   "finalistas": [
-   "sarimax_cal_000",
-   "regressao_calendario",
-   "ets_hw"
+   "sarimax_fest_100",
+   "regressao_calendario_festivo",
+   "sarimax_cal_000"
   ],
-  "aprovados_para_mlflow": [],
-  "conclusao": "nenhum finalista manteve a vantagem sobre o baseline no teste"
+  "aprovados_para_mlflow": [
+   "sarimax_fest_100",
+   "regressao_calendario_festivo"
+  ],
+  "conclusao": "EXPLORATÓRIO (este teste já foi consultado 1x antes): aprovados: sarimax_fest_100, regressao_calendario_festivo",
+  "consultas_anteriores_ao_mesmo_teste": 1,
+  "exploratorio": true
  }
 }

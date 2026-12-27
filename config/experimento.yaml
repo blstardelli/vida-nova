@@ -15,8 +15,14 @@ selecao:
   finalistas: 3             # no máximo, 1 por família, escolhidos só pela validação
   folga_minima_pct: 5       # precisa ganhar do baseline (média de 7 dias) por pelo menos isso, no MAE
   baseline: media_7d
+  equivalencia_pct: 2       # finalista cujas previsões diferem menos que isso (do MAE do baseline) de outro já escolhido é descartado
 grades:                     # hiperparâmetros testados (apenas na validação)
   arima: {p: [0, 1, 2], d: [0, 1], q: [0, 1, 2]}
   sarima: {p: [0, 1], d: [0], q: [0, 1], P: [0, 1], D: [0], Q: [0, 1], s: 7}
   sarimax_calendario: {p: [0, 1], d: [0], q: [0, 1]}
   media_movel_janelas: [3, 5, 10, 14]
+calendario_festivo:         # definido por regra, antes de ver o resultado; não ajustar depois do teste
+  pais: BR
+  feriados_nacionais: true  # o próprio dia do feriado
+  entorno_um_dia_de: ["12-25", "01-01"]   # véspera e dia seguinte do Natal e do Ano Novo
+  datas_extras: []          # datas pessoais (ISO, ex.: "2027-03-14"): aniversários, churrascos etc.

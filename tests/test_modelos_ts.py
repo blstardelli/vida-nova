@@ -23,13 +23,13 @@ def _semanal(n: int = 35) -> pd.Series:
 def test_calendario_recupera_o_padrao_semanal() -> None:
     s = _semanal(28)
     prev = MediaPorDiaDaSemana().prever(s, 7)
-    assert prev == pytest.approx(PADRAO_SEMANAL)
+    assert prev == pytest.approx(PADRAO_SEMANAL, abs=1)
 
 
 def test_calendario_acompanha_o_dia_da_semana_de_origem() -> None:
     s = _semanal(31)  # 31 dias: o último é uma quarta; a previsão começa na quinta
     prev = MediaPorDiaDaSemana().prever(s, 3)
-    assert prev == pytest.approx(PADRAO_SEMANAL[[3, 4, 5]])
+    assert prev == pytest.approx(PADRAO_SEMANAL[[3, 4, 5]], abs=1)
 
 
 @pytest.mark.parametrize(

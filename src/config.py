@@ -41,6 +41,14 @@ class Selecao(BaseModel):
     finalistas: int = Field(ge=1, le=5)
     folga_minima_pct: float = Field(ge=0, lt=100)
     baseline: str
+    equivalencia_pct: float = Field(default=2.0, ge=0, lt=100)
+
+
+class CalendarioFestivo(BaseModel):
+    pais: str = "BR"
+    feriados_nacionais: bool = True
+    entorno_um_dia_de: list[str] = []
+    datas_extras: list[str] = []
 
 
 class GradeArima(BaseModel):
@@ -69,6 +77,7 @@ class Config(BaseModel):
     backtesting: Backtesting
     selecao: Selecao
     grades: Grades
+    calendario_festivo: CalendarioFestivo = CalendarioFestivo()
 
     @model_validator(mode="after")
     def _coerente(self) -> Config:

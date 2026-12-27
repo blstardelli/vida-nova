@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import warnings
 from dataclasses import dataclass, field
@@ -14,6 +15,7 @@ from src.backtesting import backtest, escala_naive, metricas
 from src.config import Config
 from src.dados import carregar_diario
 from src.divisao import Blocos, Tamanhos, dividir, tamanhos_da_config
+from src.festivos import anos_cobertos, datas_festivas
 from src.modelos_ts import Candidato, montar_candidatos
 
 
@@ -83,6 +85,33 @@ class Resultado:
     kg: pd.DataFrame
 
 
+def _escolher_finalistas(
+    elegiveis: pd.DataFrame, prevs: dict[str, pd.DataFrame], base_mae: float, cfg: Config
+) -> list[str]:
+    """Melhor de cada família; descarta quem prevê quase o mesmo que um finalista já escolhido."""
+    tolerancia = base_mae * cfg.selecao.equivalencia_pct / 100
+    escolhidos: list[str] = []
+    familias: set[str] = set()
+    for _, r in elegiveis.iterrows():
+        nome, familia = str(r["modelo"]), str(r["familia"])
+        if familia in familias:
+            continue
+        parecido = any(
+            float(
+                np.abs(prevs[nome]["previsto"].to_numpy() - prevs[o]["previsto"].to_numpy()).mean()
+            )
+            < tolerancia
+            for o in escolhidos
+        )
+        if parecido:
+            continue
+        escolhidos.append(nome)
+        familias.add(familia)
+        if len(escolhidos) == cfg.selecao.finalistas:
+            break
+    return escolhidos
+
+
 def _periodo(b: Blocos) -> dict[str, list[str]]:
     def f(s: pd.Series) -> list[str]:
         return [str(s.index[0].date()), str(s.index[-1].date())]
@@ -100,7 +129,9 @@ def executar(cfg: Config, alvo: str = "deficit") -> Resultado:
     escala = escala_naive(blocos.treino)
 
     # 1) Validação: todos os candidatos; o teste (serie[b:]) não é lido aqui.
-    cands = {c.modelo.nome: c for c in montar_candidatos(cfg.grades)}
+    anos = anos_cobertos(serie.index[0].date(), serie.index[-1].date())
+    festivos = datas_festivas(cfg.calendario_festivo, anos)
+    cands = {c.modelo.nome: c for c in montar_candidatos(cfg.grades, festivos)}
     linhas = []
     prevs_val: dict[str, pd.DataFrame] = {}
     for nome, c in cands.items():
@@ -117,9 +148,7 @@ def executar(cfg: Config, alvo: str = "deficit") -> Resultado:
     base_mae = float(ok.loc[ok["modelo"] == cfg.selecao.baseline, "mae"].iloc[0])
     limite = base_mae * (1 - cfg.selecao.folga_minima_pct / 100)
     elegiveis = ok[(ok["familia"] != "baseline") & (ok["mae"] <= limite)]
-    finalistas = (
-        elegiveis.drop_duplicates("familia").head(cfg.selecao.finalistas)["modelo"].tolist()
-    )
+    finalistas = _escolher_finalistas(elegiveis, prevs_val, base_mae, cfg)
 
     # 3) Teste, uma única vez: finalistas + baseline de referência.
     guarda = BlocoDeTeste()
@@ -220,14 +249,55 @@ def relatorio_md(res: Resultado, topo: int = 10) -> str:
         f"- Validação: {p['validacao'][0]} a {p['validacao'][1]} "
         f"({res.tamanhos.validacao} dias)\n"
         f"- Teste: {p['teste'][0]} a {p['teste'][1]} "
-        f"({res.tamanhos.teste} dias, consultado uma vez)\n"
+        f"({res.tamanhos.teste} dias)\n"
         f"- Alvo: {v['alvo']} (kcal); baseline: {v['baseline']}; "
         f"folga mínima: {v['folga_minima_pct']}%\n\n"
         f"## Conclusão\n\n{v['conclusao']}.\n\n"
-        f"## Validação (top {topo} por MAE, em kcal)\n\n"
+        + (
+            "> O período de teste já foi usado em estudos anteriores. A nota do teste serve"
+            " apenas como indício; a confirmação precisa de dados novos (previsões congeladas)."
+            "\n\n"
+            if v.get("exploratorio")
+            else ""
+        )
+        + f"## Validação (top {topo} por MAE, em kcal)\n\n"
         + tabela(res.validacao.head(topo), ["modelo", "familia", "mae", "rmse", "mase"])
         + "\n## Teste (finalistas e baseline, em kcal)\n\n"
         + tabela(res.teste, ["modelo", "mae", "rmse", "mase"])
         + "\n## Gordura acumulada (MAE em kg)\n\n"
         + tabela(res.kg, ["bloco", "modelo", "mae_kg"])
     )
+
+
+def registrar_consulta(res: Resultado, cfg: Config, pasta: Path, data: str) -> int:
+    """Anota cada consulta ao teste. Devolve quantas vezes o MESMO período de teste já foi usado.
+
+    Se for maior que zero, o resultado é exploratório: o teste já orientou a escolha de modelos.
+    """
+    pasta.mkdir(parents=True, exist_ok=True)
+    arquivo = pasta / "consultas_ao_teste.json"
+    historico: list[dict[str, object]] = (
+        json.loads(arquivo.read_text(encoding="utf-8")) if arquivo.exists() else []
+    )
+    teste = res.periodo["teste"]
+    assinatura = hashlib.sha256(cfg.model_dump_json().encode()).hexdigest()[:12]
+    # repetir a mesma configuração no mesmo dia não é uma nova consulta (é só reexecução)
+    outras = [
+        c
+        for c in historico
+        if c.get("teste") == teste and not (c.get("data") == data and c.get("config") == assinatura)
+    ]
+    anteriores = len(outras)
+    if not any(c.get("data") == data and c.get("config") == assinatura for c in historico):
+        historico.append(
+            {"data": data, "teste": teste, "config": assinatura, "finalistas": res.finalistas}
+        )
+    arquivo.write_text(json.dumps(historico, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    res.veredito["consultas_anteriores_ao_mesmo_teste"] = anteriores
+    res.veredito["exploratorio"] = anteriores > 0
+    if anteriores > 0:
+        res.veredito["conclusao"] = (
+            f"EXPLORATÓRIO (este teste já foi consultado {anteriores}x antes): "
+            + str(res.veredito["conclusao"])
+        )
+    return anteriores

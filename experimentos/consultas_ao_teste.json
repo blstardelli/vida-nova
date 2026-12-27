@@ -1,0 +1,29 @@
+[
+ {
+  "data": "2026-12-27",
+  "teste": [
+   "2026-12-19",
+   "2026-12-25"
+  ],
+  "config": "v1-sem-calendario-festivo",
+  "finalistas": [
+   "sarimax_cal_000",
+   "regressao_calendario",
+   "ets_hw"
+  ],
+  "nota": "primeira rodada (sem variável festiva); registrada à mão porque o registro automático ainda não existia"
+ },
+ {
+  "data": "2026-12-27",
+  "teste": [
+   "2026-12-19",
+   "2026-12-25"
+  ],
+  "config": "89923346793f",
+  "finalistas": [
+   "sarimax_fest_100",
+   "regressao_calendario_festivo",
+   "sarimax_cal_000"
+  ]
+ }
+]
