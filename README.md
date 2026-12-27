@@ -60,12 +60,20 @@ Leia de cima para baixo. As caixas são **arquivos ou pastas**, as setas dizem "
 ```mermaid
 flowchart TD
     A["backup/dados/diario.json<br/>(histórico: kcal, macros por dia)"] --> D
+    A --> CAM
+    ESQ["src/esquemas.py<br/>(regras de qualidade, pandera)"] --> D
+    ESQ --> CAM
+    CAM["src/camadas.py<br/>(raw → silver → gold em data/)"] --> DVC
+    DVC["dvc.yaml + dvc.lock<br/>(mapa e carimbos do pipeline)"] -.->|roda e carimba| PIPE
     C["config/experimento.yaml<br/>(todas as regras e números)"] --> CF
     CF["src/config.py<br/>(lê e valida o YAML)"] --> D
     CF --> DIV
+    CF --> ESQ
+    CF --> CAM
+    FES --> CAM
     CF --> FES
     CF --> MTS
-    D["src/dados.py<br/>(carrega, confere, calcula déficit e kg)"] --> SEL
+    D["src/dados.py<br/>(raw → silver, calcula déficit e kg)"] --> SEL
     DIV["src/divisao.py<br/>(separa 28 / 7 / 7 dias)"] --> SEL
     FES["src/festivos.py<br/>(feriados e festas por regra)"] --> MTS
     MOD["src/modelos.py<br/>(baselines simples)"] --> MTS
@@ -85,7 +93,8 @@ flowchart TD
 **Versão em texto, para quem não vê o desenho:**
 
 ```
-diario.json ──► dados.py ─┐
+diario.json ──► dados.py ─┐   (esquemas.py confere as regras de dados)
+diario.json ──► camadas.py ──► data/raw, silver, gold ──► dvc.yaml / dvc.lock (carimbos)
 experimento.yaml ► config.py ─┬► divisao.py ─┐
                               ├► festivos.py ─► modelos_ts.py ─┤
                               │   modelos.py ──► backtesting.py ┤
@@ -96,7 +105,9 @@ experimento.yaml ► config.py ─┬► divisao.py ─┐
                                           congelar.py ──► previsoes_congeladas/ ──► (--avaliar)
 ```
 
-**Como ler:** `pipeline.py` é só o botão. Quem faz o trabalho pesado é `selecao.py`, que chama os outros
+**Como ler:** `pipeline.py` é só o botão. O trio `esquemas.py` + `camadas.py` + `dvc.yaml` é o
+"galpão" dos dados: guarda cada camada com carimbo e barra dado ruim na entrada.
+`pipeline.py` é só o botão. Quem faz o trabalho pesado é `selecao.py`, que chama os outros
 arquivos, um por um, na ordem do desenho.
 
 ---
@@ -108,8 +119,9 @@ Comando: `uv run python -m src.pipeline`
 1. **`src/pipeline.py`** começa. Ele só chama as funções dos outros arquivos, na ordem certa.
 2. **`src/config.py`** lê o `config/experimento.yaml` e confere se os valores fazem sentido. Exemplo: se o
    treino for menor que 14 dias, o programa se recusa a continuar e explica o motivo. Nada de números fixos no código.
-3. **`src/dados.py`** abre o `backup/dados/diario.json`, confere se não há dia repetido, dia faltando ou kcal
-   absurda e calcula o **déficit** e a **gordura acumulada**.
+3. **`src/dados.py`** abre o `backup/dados/diario.json` (camada **raw**) e passa pelas regras de
+   **`src/esquemas.py`** (pandera): sem dia repetido, dia faltando, vazio, data errada ou valor fora da faixa
+   (camada **silver**). Depois calcula o **déficit** e a **gordura acumulada**.
 4. **`src/divisao.py`** separa os **42 dias mais recentes** em treino (28), validação (7) e teste (7), **sempre
    em ordem cronológica** (nunca embaralhados, pois isso seria "espiar o futuro").
 5. **`src/festivos.py`** monta a lista de dias festivos (feriados nacionais, véspera e dia seguinte do Natal e do Ano Novo,
@@ -128,6 +140,9 @@ Comando: `uv run python -m src.pipeline`
 10. **`selecao.py`** anota no caderno (`consultas_ao_teste.json`) que o teste foi usado. Se o mesmo período já foi
     usado antes, o relatório sai marcado como **EXPLORATÓRIO**.
 11. O resultado é gravado em **`experimentos/RESULTADOS.md`** (para ler) e **`resultados.json`** (para máquinas).
+
+Em paralelo, para versionar os dados: `uv run dvc repro` roda o mapa de `dvc.yaml` (raw → silver → gold →
+estudo) usando **`src/camadas.py`**, grava `data/` e anota o carimbo de cada etapa no `dvc.lock`. Só refaz o que mudou.
 
 Depois, para confirmar de verdade:
 
@@ -149,7 +164,7 @@ Legenda de importância: ★★★ essencial (o projeto quebra sem ele), ★★ 
 | `backup/dados/diario.json` | O **histórico**: uma linha por dia (kcal, proteína, carbo, gordura, fibra). Alimentado automaticamente quando você fecha o dia no site. | Lido por `dados.py` | ★★★ |
 | `config/experimento.yaml` | O **painel de controle**: tamanhos 28/7/7, 2.850 kcal, 7.700 kcal/kg, grades de hiperparâmetros, regras de seleção, calendário festivo. Para mudar o estudo, mexa aqui, não no código. | Lido por `config.py` | ★★★ |
 | `src/config.py` | O **porteiro** do YAML: transforma o texto em objetos e **barra valores inválidos** (treino pequeno demais, número negativo...). | Usado por quase todos | ★★★ |
-| `src/dados.py` | A **porta de entrada dos dados**: lê o JSON, confere (dia repetido, buraco, kcal absurda) e calcula déficit e gordura acumulada. | Usado por `selecao.py` e `congelar.py` | ★★★ |
+| `src/dados.py` | A **porta de entrada dos dados**: lê o JSON (raw), valida com `esquemas.py` (silver: dia repetido, buraco, data errada, valor fora da faixa) e calcula déficit e gordura acumulada. | Usado por `selecao.py` e `congelar.py` | ★★★ |
 | `src/esquemas.py` | As **regras de qualidade** (pandera) de cada camada: tipos, faixas (ex.: kcal 0–10.000), sem vazio, dias únicos e em ordem, e na gold confere que déficit e gordura acumulada batem. As faixas ficam no YAML. | Usa `config.py`; usado por `dados.py` e `camadas.py` | ★★★ |
 | `src/camadas.py` | **Fabrica as camadas** raw → silver → gold em `data/` (CSV determinístico) e um `resumo.json`. `uv run python -m src.camadas`. | Usa `dados.py`, `esquemas.py`, `festivos.py`; chamado pelo DVC | ★★ |
 | `dvc.yaml` / `dvc.lock` | A **receita do pipeline** (raw → silver → gold → estudo) e os carimbos de cada resultado. `uv run dvc repro` refaz só o que mudou. `data/` não vai para o Git; só os carimbos. | Chama `camadas.py` e `pipeline.py` | ★★ |
@@ -286,7 +301,7 @@ reconstrói o site → ao fechar o dia, o dia entra em `backup/dados/diario.json
 | 2. Dados versionados e validados (DVC, pandera, camadas raw/silver/gold) | Feita (`esquemas.py`, `camadas.py`, `dvc.yaml`) |
 | 3. Exploração e seleção de modelos (treino, validação, teste, backtesting) | Feita, com uma rodada exploratória e previsões congeladas aguardando os dias |
 | 4. Treino reproduzível com MLflow | A fazer (só depois da confirmação com os dados congelados) |
-| 5. Testes em camadas | Parcial (testes unitários e de integração já existem) |
+| 5. Testes em camadas | Feita (unitários, de dados, de modelo e de integração; 164 testes, 98% de cobertura) |
 | 6 a 10. Docker, CI/CD, monitoramento, documentação, AWS | A fazer |
 
 A versão deste README acompanha o código. Se você mudar um arquivo e o fluxo mudar, atualize a seção 3 e a seção 5.
