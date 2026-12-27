@@ -136,3 +136,42 @@ def test_resumo_tem_faixas(cfg_semanal: Config) -> None:
 def test_etapa_desconhecida(cfg_semanal: Config, tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="desconhecida"):
         construir(_cfg(cfg_semanal, tmp_path), "platina")
+
+
+def _raw_com(tmp_path: Path, linha: int, campo: str, valor: object) -> Path:
+    arq = escrever_historico(tmp_path, [100.0] * 5, "r.json")
+    linhas = json.loads(arq.read_text(encoding="utf-8"))
+    linhas[linha][campo] = valor
+    arq.write_text(json.dumps(linhas), encoding="utf-8")
+    return arq
+
+
+def test_raw_recusa_numero_escrito_como_texto(tmp_path: Path) -> None:
+    with pytest.raises(DadosInvalidosError, match="kcal"):
+        ler_raw(_raw_com(tmp_path, 2, "kcal", "abc"))
+
+
+def test_raw_recusa_dia_vazio(tmp_path: Path) -> None:
+    with pytest.raises(DadosInvalidosError, match="dia"):
+        ler_raw(_raw_com(tmp_path, 2, "dia", None))
+
+
+def test_silver_recusa_data_em_formato_errado(tmp_path: Path) -> None:
+    arq = _raw_com(tmp_path, 2, "dia", "27/12/2026")
+    with pytest.raises(DadosInvalidosError, match="AAAA-MM-DD"):
+        para_silver(ler_raw(arq))
+
+
+def test_silver_recusa_dia_duplicado_e_buraco(tmp_path: Path) -> None:
+    with pytest.raises(DadosInvalidosError, match="repetidos"):
+        para_silver(ler_raw(_raw_com(tmp_path, 3, "dia", "2026-01-03")))
+    with pytest.raises(DadosInvalidosError, match="sem dados"):
+        para_silver(ler_raw(_raw_com(tmp_path, 3, "dia", "2026-01-09")))
+
+
+def test_valor_no_limite_da_faixa_e_aceito_e_acima_nao(tmp_path: Path) -> None:
+    assert para_silver(ler_raw(_raw_com(tmp_path, 1, "kcal", 10000)))["kcal"].iloc[1] == 10000
+    with pytest.raises(DadosInvalidosError, match="kcal"):
+        para_silver(ler_raw(_raw_com(tmp_path, 1, "kcal", 10001)))
+    with pytest.raises(DadosInvalidosError, match="kcal"):  # kcal zero é dia sem registro
+        para_silver(ler_raw(_raw_com(tmp_path, 1, "kcal", 0)))

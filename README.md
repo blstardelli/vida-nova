@@ -190,6 +190,10 @@ Os testes são o **seguro de vida** do projeto: cada vez que você muda algo, el
 | `test_selecao.py` | O teste só abre uma vez; **mudar os valores do teste não muda a validação nem os finalistas**; sem padrão nos dados, nenhum modelo é aprovado. |
 | `test_festivos_regimes_congelar.py` | O calendário festivo segue a regra; previsões congeladas não são reescritas; consulta repetida ao teste vira "exploratório". |
 | `test_pipeline.py` | O programa inteiro roda de ponta a ponta e grava os arquivos. |
+| `test_camadas.py` | **Dados:** raw/silver/gold, dado ruim recusado (texto no lugar de número, data errada, dia repetido, buraco, fora da faixa) e camadas idênticas a cada execução. |
+| `test_modelos_qualidade.py` | **Modelo:** nenhum modelo espia o futuro, previsão finita e plausível, erro baixo e vitória sobre o baseline em dado de mentira, série constante ou curta não derruba o estudo. |
+| `test_integracao.py` | **Integração:** gold bate com o que o estudo usa, fluxo completo camadas → estudo e `dvc.yaml` coerente. |
+| `test_congelar_main.py` | A linha de comando de `congelar`: congela uma vez por dia e avalia contra o real. |
 
 ### 5.4b Aprendizado
 

@@ -37,8 +37,8 @@ stages:
       size: 4928
     - path: src/dados.py
       hash: md5
-      md5: d7fbc564e34a6e33dded915e5fb7612b
-      size: 3095
+      md5: ffe88de72d7ba1d3593418bb1ba988dd
+      size: 3227
     - path: src/esquemas.py
       hash: md5
       md5: 8cd499d7b2faa202ba463853dbde3e76
@@ -89,8 +89,8 @@ stages:
       size: 4297
     - path: src
       hash: md5
-      md5: 74cb0342ecbdd97d3f096f1d0dc929eb.dir
-      size: 151427
+      md5: f7d541c9f9e7330cf6bc8b8481858d55.dir
+      size: 151782
       nfiles: 26
     outs:
     - path: experimentos/RESULTADOS.md

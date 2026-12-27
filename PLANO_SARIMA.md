@@ -73,6 +73,8 @@ O foco é a engenharia ao redor do modelo, não o SARIMA em si.
    (staging → produção) só se superar o campeão.
 5. **Testes em camadas**: unitários, de dados, de modelo (convergência, sem NaN, erro
    abaixo do limite) e de integração (pipeline ponta a ponta com dataset pequeno), pytest-cov.
+   **Feita**: testes de dados, de modelo (vazamento em todos os modelos, erro abaixo do limite,
+   falhas toleradas), de integração e do `congelar`; 164 testes, 98% de cobertura.
 6. **Docker e orquestração**: Dockerfile multi-stage com `uv sync --frozen` e Java 17;
    orquestração com Prefect ou Airflow local (Docker Compose).
 7. **CI/CD com GitHub Actions**: a cada push, ruff + mypy + pytest + build da imagem;

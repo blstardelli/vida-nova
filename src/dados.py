@@ -45,7 +45,10 @@ def ler_raw(caminho: Path) -> pd.DataFrame:
 def para_silver(raw: pd.DataFrame, faixas: Faixas | None = None) -> pd.DataFrame:
     """Camada SILVER: dados limpos, indexados por dia, sem buracos e dentro das faixas."""
     df = raw.copy()
-    df["dia"] = pd.to_datetime(df["dia"], format="%Y-%m-%d")
+    try:
+        df["dia"] = pd.to_datetime(df["dia"], format="%Y-%m-%d")
+    except ValueError as erro:
+        raise DadosInvalidosError(f"data fora do formato AAAA-MM-DD: {erro}") from erro
     df = df.set_index("dia").sort_index()
     indice = pd.DatetimeIndex(df.index)
     if indice.has_duplicates:
