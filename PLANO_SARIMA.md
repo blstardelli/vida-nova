@@ -29,23 +29,34 @@ O foco é a engenharia ao redor do modelo, não o SARIMA em si.
    previsão, monitoramento), configs em YAML ou pydantic-settings, ruff, mypy, pre-commit.
 2. **Dados versionados e validados**: DVC, validação de esquema e faixas (pandera ou
    Great Expectations), camadas raw / silver / gold.
-3. **Treino reproduzível e rastreado**: seeds fixas, PySpark local para o tratamento,
+3. **Exploração e seleção de modelos (antes do MLflow)**: notebook/script em `experimentos/`
+   que compara vários modelos de séries temporais com o mesmo backtesting em janela
+   expansiva (origem mínima de ~21 dias, horizonte de 1 a 7 dias), métricas MAE, RMSE e MASE.
+   Candidatos, do mais simples ao mais complexo: naive (último valor), média de 7 dias
+   (baseline oficial), naive sazonal (s=7), média móvel, suavização exponencial (ETS e
+   Holt-Winters), Theta, ARIMA, SARIMA, SARIMAX com variáveis exógenas (dia da semana,
+   fim de semana, kcal de ontem) e uma regressão simples com features de calendário.
+   Alvos testados: déficit diário (kcal) e, a partir dele, a gordura acumulada (kg).
+   Critério: só vão para a etapa 4 os 2 ou 3 melhores que superarem o baseline com
+   folga, com diagnóstico de resíduos (autocorrelação, normalidade). Resultado documentado
+   em `experimentos/RESULTADOS.md`. Com ~45 dias, esperar que modelos simples ganhem.
+4. **Treino reproduzível e rastreado**: seeds fixas, PySpark local para o tratamento,
    MLflow (parâmetros, métricas, artefatos, hash dos dados, commit do Git), backtesting
    em janela expansiva contra um baseline (média dos últimos 7 dias), Model Registry
    (staging → produção) só se superar o campeão.
-4. **Testes em camadas**: unitários, de dados, de modelo (convergência, sem NaN, erro
+5. **Testes em camadas**: unitários, de dados, de modelo (convergência, sem NaN, erro
    abaixo do limite) e de integração (pipeline ponta a ponta com dataset pequeno), pytest-cov.
-5. **Docker e orquestração**: Dockerfile multi-stage com `uv sync --frozen` e Java 17;
+6. **Docker e orquestração**: Dockerfile multi-stage com `uv sync --frozen` e Java 17;
    orquestração com Prefect ou Airflow local (Docker Compose).
-6. **CI/CD com GitHub Actions**: a cada push, ruff + mypy + pytest + build da imagem;
+7. **CI/CD com GitHub Actions**: a cada push, ruff + mypy + pytest + build da imagem;
    na main, roda o pipeline e publica a previsão em JSON para o site. Segredos só em
    GitHub Secrets, branch protegida, pull requests.
-7. **Monitoramento**: job envia métricas (MAE, p-valor do drift, duração, dias sem dados)
+8. **Monitoramento**: job envia métricas (MAE, p-valor do drift, duração, dias sem dados)
    ao Pushgateway; Prometheus coleta; Grafana mostra painéis e alerta por e-mail;
    Evidently para relatórios de drift; logs estruturados em JSON.
-8. **Documentação**: README com arquitetura, runbook (o que fazer se o drift disparar),
+9. **Documentação**: README com arquitetura, runbook (o que fazer se o drift disparar),
    model card (dados, métricas, limites) e ADRs.
-9. **(Depois) AWS**: infraestrutura como código (Terraform ou SAM) com Lambda, DynamoDB,
+10. **(Depois) AWS**: infraestrutura como código (Terraform ou SAM) com Lambda, DynamoDB,
    EventBridge Scheduler, SNS e CloudWatch. Antes de tudo: AWS Budget de US$ 1 com alerta,
    usuário IAM (nunca root). Evitar SageMaker, EC2, RDS e NAT Gateway.
 
@@ -57,4 +68,4 @@ O foco é a engenharia ao redor do modelo, não o SARIMA em si.
 
 ## Ordem de estudo sugerida
 
-Etapas 1 a 4 primeiro, depois 5 e 6, por último o monitoramento (7) e a AWS (9).
+Etapas 1 a 5 primeiro (a 3 define os modelos que vão para o MLflow), depois 6 e 7, por último o monitoramento (8) e a AWS (10).
