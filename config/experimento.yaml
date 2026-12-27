@@ -1,0 +1,13 @@
+# Configuração do estudo de modelos de séries temporais (nada disso fica fixo no código).
+dados:
+  arquivo: backup/dados/diario.json
+  gasto_diario_kcal: 2850   # gasto diário fixo
+  kcal_por_kg: 7700         # kcal por kg de gordura
+divisao:
+  modo: fixo                # fixo = usa os tamanhos abaixo; auto = regra 4:1:1 sobre todo o histórico
+  treino_dias: 28
+  validacao_dias: 7
+  teste_dias: 7
+backtesting:
+  horizonte_max_dias: 7
+  semente: 42

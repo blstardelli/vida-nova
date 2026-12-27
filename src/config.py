@@ -1,0 +1,57 @@
+"""Configuração do experimento, lida de YAML e validada com pydantic."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel, Field, model_validator
+
+RAIZ = Path(__file__).resolve().parents[1]
+CONFIG_PADRAO = RAIZ / "config" / "experimento.yaml"
+
+MIN_TREINO = 14
+MIN_BLOCO = 3
+
+
+class Dados(BaseModel):
+    arquivo: Path
+    gasto_diario_kcal: float = Field(gt=0)
+    kcal_por_kg: float = Field(gt=0)
+
+
+class Divisao(BaseModel):
+    modo: Literal["fixo", "auto"] = "fixo"
+    treino_dias: int = Field(ge=MIN_TREINO)
+    validacao_dias: int = Field(ge=MIN_BLOCO)
+    teste_dias: int = Field(ge=MIN_BLOCO)
+
+
+class Backtesting(BaseModel):
+    horizonte_max_dias: int = Field(ge=1, le=30)
+    semente: int = 42
+
+    @model_validator(mode="after")
+    def _horizonte(self) -> Backtesting:
+        return self
+
+
+class Config(BaseModel):
+    dados: Dados
+    divisao: Divisao
+    backtesting: Backtesting
+
+    @model_validator(mode="after")
+    def _coerente(self) -> Config:
+        if self.backtesting.horizonte_max_dias > self.divisao.validacao_dias:
+            raise ValueError("horizonte_max_dias não pode passar de validacao_dias")
+        return self
+
+
+def carregar_config(caminho: Path = CONFIG_PADRAO) -> Config:
+    bruto = yaml.safe_load(Path(caminho).read_text(encoding="utf-8"))
+    cfg = Config.model_validate(bruto)
+    if not cfg.dados.arquivo.is_absolute():
+        cfg.dados.arquivo = RAIZ / cfg.dados.arquivo
+    return cfg
