@@ -29,17 +29,31 @@ O foco é a engenharia ao redor do modelo, não o SARIMA em si.
    previsão, monitoramento), configs em YAML ou pydantic-settings, ruff, mypy, pre-commit.
 2. **Dados versionados e validados**: DVC, validação de esquema e faixas (pandera ou
    Great Expectations), camadas raw / silver / gold.
-3. **Exploração e seleção de modelos (antes do MLflow)**: notebook/script em `experimentos/`
-   que compara vários modelos de séries temporais com o mesmo backtesting em janela
-   expansiva (origem mínima de ~21 dias, horizonte de 1 a 7 dias), métricas MAE, RMSE e MASE.
+3. **Exploração e seleção de modelos (antes do MLflow)**: script em `experimentos/` que
+   compara vários modelos de séries temporais com divisão cronológica em três blocos
+   (nunca embaralhar):
+   - **Treino** (~60%, os primeiros ~28 dias): ajuste dos parâmetros de cada modelo.
+   - **Validação** (~20%, ~9 dias seguintes): escolha de ordens e hiperparâmetros
+     (ex.: p, d, q do ARIMA) e ranking dos modelos, por backtesting em janela expansiva
+     (a origem avança dia a dia, o modelo é reajustado e prevê 1 a 7 dias à frente).
+   - **Teste** (~20%, os últimos ~9 dias): bloco intocado, usado **uma única vez**, só
+     com os 2 ou 3 finalistas, para a nota final. Se o teste for consultado para ajustar
+     algo, ele deixa de ser teste.
+   Regras anti-vazamento: sem informação do futuro nas variáveis (só dados até o dia
+   anterior), normalizações ajustadas só no treino, nenhum ajuste de modelo com dados de
+   validação ou teste. Métricas: MAE, RMSE e MASE (contra o naive), com comparação ao
+   baseline da média de 7 dias nos três blocos, para apontar sobreajuste (bom na
+   validação e ruim no teste).
    Candidatos, do mais simples ao mais complexo: naive (último valor), média de 7 dias
    (baseline oficial), naive sazonal (s=7), média móvel, suavização exponencial (ETS e
    Holt-Winters), Theta, ARIMA, SARIMA, SARIMAX com variáveis exógenas (dia da semana,
    fim de semana, kcal de ontem) e uma regressão simples com features de calendário.
    Alvos testados: déficit diário (kcal) e, a partir dele, a gordura acumulada (kg).
-   Critério: só vão para a etapa 4 os 2 ou 3 melhores que superarem o baseline com
-   folga, com diagnóstico de resíduos (autocorrelação, normalidade). Resultado documentado
-   em `experimentos/RESULTADOS.md`. Com ~45 dias, esperar que modelos simples ganhem.
+   Critério: só entram na etapa 4 os que superarem o baseline com folga na validação
+   **e** no teste, com diagnóstico de resíduos (autocorrelação, normalidade). Resultado
+   documentado em `experimentos/RESULTADOS.md`. Com ~45 dias os blocos são curtos:
+   reportar intervalos de erro com cautela e, se houver mais dados no futuro, repetir a
+   avaliação (backtesting contínuo).
 4. **Treino reproduzível e rastreado**: seeds fixas, PySpark local para o tratamento,
    MLflow (parâmetros, métricas, artefatos, hash dos dados, commit do Git), backtesting
    em janela expansiva contra um baseline (média dos últimos 7 dias), Model Registry
