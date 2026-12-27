@@ -4,6 +4,9 @@ Projeto de estudo do Bruno Tardelli. A ideia é prever **quantas calorias de dé
 quanta **gordura perdida**) ele terá nos próximos dias, comparando vários modelos de séries temporais
 de forma honesta, sem se enganar com resultados bons demais.
 
+> **Quer ver os números reais de cada etapa?** Leia também o [`docs/PASSO_A_PASSO.md`](docs/PASSO_A_PASSO.md)
+> e rode `uv run python -m exemplos.passo_a_passo`.
+>
 > Se você é leigo (como o autor deste projeto no começo): leia na ordem. A seção 2 explica as palavras,
 > a seção 3 mostra o fluxo em um desenho, a seção 4 conta o que acontece quando você roda o programa,
 > e a seção 5 explica **cada arquivo**, para que serve e com quem ele conversa.
@@ -181,6 +184,13 @@ Os testes são o **seguro de vida** do projeto: cada vez que você muda algo, el
 | `test_selecao.py` | O teste só abre uma vez; **mudar os valores do teste não muda a validação nem os finalistas**; sem padrão nos dados, nenhum modelo é aprovado. |
 | `test_festivos_regimes_congelar.py` | O calendário festivo segue a regra; previsões congeladas não são reescritas; consulta repetida ao teste vira "exploratório". |
 | `test_pipeline.py` | O programa inteiro roda de ponta a ponta e grava os arquivos. |
+
+### 5.4b Aprendizado
+
+| Arquivo | Para que serve |
+|---|---|
+| `docs/PASSO_A_PASSO.md` | O estudo explicado **com números reais** em cada etapa, mais exercícios e uma tabela de erros comuns. |
+| `exemplos/passo_a_passo.py` | Roda o estudo em câmera lenta e imprime o que sai de cada arquivo. Não grava nada. |
 
 ### 5.5 Ambiente e qualidade
 
