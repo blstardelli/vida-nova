@@ -280,8 +280,19 @@ def relatorio_md(res: Resultado, topo: int = 10) -> str:
     )
 
 
+def _sobrepoe(a: object, b: list[str]) -> bool:
+    """Dois períodos [início, fim] (datas ISO) têm algum dia em comum?
+
+    Basta um dia em comum para o teste atual não ser mais virgem: a janela anda com o tempo,
+    mas os dias já vistos continuam vistos.
+    """
+    if not isinstance(a, list) or len(a) != 2:
+        return False
+    return str(a[0]) <= b[1] and b[0] <= str(a[1])
+
+
 def registrar_consulta(res: Resultado, cfg: Config, pasta: Path, data: str) -> int:
-    """Anota cada consulta ao teste. Devolve quantas vezes o MESMO período de teste já foi usado.
+    """Anota cada consulta ao teste. Devolve quantas consultas anteriores tocaram o teste atual.
 
     Se for maior que zero, o resultado é exploratório: o teste já orientou a escolha de modelos.
     """
@@ -296,7 +307,8 @@ def registrar_consulta(res: Resultado, cfg: Config, pasta: Path, data: str) -> i
     outras = [
         c
         for c in historico
-        if c.get("teste") == teste and not (c.get("data") == data and c.get("config") == assinatura)
+        if _sobrepoe(c.get("teste"), teste)
+        and not (c.get("data") == data and c.get("config") == assinatura)
     ]
     anteriores = len(outras)
     if not any(c.get("data") == data and c.get("config") == assinatura for c in historico):

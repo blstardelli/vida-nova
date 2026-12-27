@@ -1,0 +1,103 @@
+schema: '2.0'
+stages:
+  raw:
+    cmd: uv run python -m src.camadas raw
+    deps:
+    - path: backup/dados/diario.json
+      hash: md5
+      md5: e8ea979a1ce02c2e053e94dd5abb6971
+      size: 4426
+    - path: config/experimento.yaml
+      hash: md5
+      md5: a46a7e38b75c2e884efaeec12f9df681
+      size: 2608
+    - path: src/camadas.py
+      hash: md5
+      md5: 50fc26a2c28e6bd9f21dcb99ea832000
+      size: 4928
+    outs:
+    - path: data/raw/diario.json
+      hash: md5
+      md5: e8ea979a1ce02c2e053e94dd5abb6971
+      size: 4426
+  silver:
+    cmd: uv run python -m src.camadas silver
+    deps:
+    - path: config/experimento.yaml
+      hash: md5
+      md5: a46a7e38b75c2e884efaeec12f9df681
+      size: 2608
+    - path: data/raw/diario.json
+      hash: md5
+      md5: e8ea979a1ce02c2e053e94dd5abb6971
+      size: 4426
+    - path: src/camadas.py
+      hash: md5
+      md5: 50fc26a2c28e6bd9f21dcb99ea832000
+      size: 4928
+    - path: src/dados.py
+      hash: md5
+      md5: d7fbc564e34a6e33dded915e5fb7612b
+      size: 3095
+    - path: src/esquemas.py
+      hash: md5
+      md5: 8cd499d7b2faa202ba463853dbde3e76
+      size: 4080
+    outs:
+    - path: data/silver/diario.csv
+      hash: md5
+      md5: 5f25c60d2043e6011b6b68345ae13faa
+      size: 3038
+  gold:
+    cmd: uv run python -m src.camadas gold
+    deps:
+    - path: config/experimento.yaml
+      hash: md5
+      md5: a46a7e38b75c2e884efaeec12f9df681
+      size: 2608
+    - path: data/silver/diario.csv
+      hash: md5
+      md5: 5f25c60d2043e6011b6b68345ae13faa
+      size: 3038
+    - path: src/camadas.py
+      hash: md5
+      md5: 50fc26a2c28e6bd9f21dcb99ea832000
+      size: 4928
+    - path: src/festivos.py
+      hash: md5
+      md5: d4100a48dc5d3b930877df4b0c3f4c2f
+      size: 1487
+    outs:
+    - path: data/gold/diario.csv
+      hash: md5
+      md5: 2a9ad3150a5d0f22a7c3a5fc63266d63
+      size: 4297
+    - path: data/gold/resumo.json
+      hash: md5
+      md5: 6af635e24f0abaa6c41ce318dd5c7179
+      size: 391
+  estudo:
+    cmd: uv run python -m src.pipeline
+    deps:
+    - path: config/experimento.yaml
+      hash: md5
+      md5: a46a7e38b75c2e884efaeec12f9df681
+      size: 2608
+    - path: data/gold/diario.csv
+      hash: md5
+      md5: 2a9ad3150a5d0f22a7c3a5fc63266d63
+      size: 4297
+    - path: src
+      hash: md5
+      md5: 74cb0342ecbdd97d3f096f1d0dc929eb.dir
+      size: 151427
+      nfiles: 26
+    outs:
+    - path: experimentos/RESULTADOS.md
+      hash: md5
+      md5: 1c16eaa0608407d8efd7ebd5e5e658f9
+      size: 1968
+    - path: experimentos/resultados.json
+      hash: md5
+      md5: f426ac5c07b24564e6c9e3a2e653bb5d
+      size: 10182

@@ -4,7 +4,7 @@
 # O QUE É: todos os números e regras do estudo ficam aqui, e nenhum fica fixo no código.
 # QUEM LÊ: src/config.py (que confere se os valores fazem sentido).
 # COMO USAR: para mudar o estudo, edite este arquivo e rode `uv run python -m src.pipeline`.
-# SEÇÕES: dados (fonte e fórmulas) | divisao (treino/validação/teste) | backtesting |
+# SEÇÕES: dados (fonte, fórmulas, faixas e camadas) | divisao (treino/validação/teste) | backtesting |
 #         selecao (regras para escolher finalistas) | grades (variações de cada modelo) |
 #         calendario_festivo (dias atípicos, definidos por regra).
 # =============================================================================
@@ -13,6 +13,16 @@ dados:
   arquivo: backup/dados/diario.json
   gasto_diario_kcal: 2850   # gasto diário fixo
   kcal_por_kg: 7700         # kcal por kg de gordura
+  faixas:                   # valores plausíveis por dia; fora disso a camada silver recusa o dado
+    kcal: [0, 10000]
+    proteina: [0, 1000]
+    carbo: [0, 2000]
+    gordura: [0, 1000]
+    fibra: [0, 300]
+  camadas:                  # onde as camadas de dados são gravadas (versionadas pelo DVC)
+    raw: data/raw
+    silver: data/silver
+    gold: data/gold
 divisao:
   modo: fixo                # fixo = usa os tamanhos abaixo; auto = regra 4:1:1 sobre todo o histórico
   treino_dias: 28

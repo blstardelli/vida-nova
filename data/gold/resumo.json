@@ -1,0 +1,31 @@
+{
+ "dias": 46,
+ "primeiro_dia": "2026-11-11",
+ "ultimo_dia": "2026-12-26",
+ "kcal_media": 2535.3,
+ "deficit_medio": 314.7,
+ "gordura_acum_kg_final": 1.88,
+ "dias_festivos": 5,
+ "faixas_observadas": {
+  "kcal": [
+   1812.0,
+   4566.0
+  ],
+  "proteina": [
+   102.0,
+   279.0
+  ],
+  "carbo": [
+   149.0,
+   407.0
+  ],
+  "gordura": [
+   25.0,
+   218.0
+  ],
+  "fibra": [
+   8.0,
+   71.0
+  ]
+ }
+}

@@ -1,0 +1,44 @@
+# Pipeline de dados e estudo (DVC). Cada "stage" diz: que comando roda, do que depende (deps)
+# e o que produz (outs). Se nada em deps mudou desde a última execução, o DVC pula o stage.
+# Rodar tudo: uv run dvc repro      Ver o que mudou: uv run dvc status
+stages:
+  raw:
+    cmd: uv run python -m src.camadas raw
+    deps:
+      - backup/dados/diario.json
+      - src/camadas.py
+      - config/experimento.yaml
+    outs:
+      - data/raw/diario.json
+  silver:
+    cmd: uv run python -m src.camadas silver
+    deps:
+      - data/raw/diario.json
+      - src/camadas.py
+      - src/dados.py
+      - src/esquemas.py
+      - config/experimento.yaml
+    outs:
+      - data/silver/diario.csv
+  gold:
+    cmd: uv run python -m src.camadas gold
+    deps:
+      - data/silver/diario.csv
+      - src/camadas.py
+      - src/festivos.py
+      - config/experimento.yaml
+    outs:
+      - data/gold/diario.csv
+      - data/gold/resumo.json:
+          cache: false  # pequeno e legível: fica direto no Git
+  estudo:
+    cmd: uv run python -m src.pipeline
+    deps:
+      - data/gold/diario.csv
+      - src
+      - config/experimento.yaml
+    outs:
+      - experimentos/RESULTADOS.md:
+          cache: false
+      - experimentos/resultados.json:
+          cache: false

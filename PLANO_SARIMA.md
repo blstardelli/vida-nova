@@ -29,6 +29,8 @@ O foco é a engenharia ao redor do modelo, não o SARIMA em si.
    previsão, monitoramento), configs em YAML ou pydantic-settings, ruff, mypy, pre-commit.
 2. **Dados versionados e validados**: DVC, validação de esquema e faixas (pandera ou
    Great Expectations), camadas raw / silver / gold.
+   **Feita**: pandera (`src/esquemas.py`), camadas (`src/camadas.py`), pipeline DVC (`dvc.yaml`)
+   sem remote (reprodutível a partir do JSON no Git; remote local opcional).
 3. **Exploração e seleção de modelos (antes do MLflow)**: script em `experimentos/` que
    compara vários modelos de séries temporais com divisão cronológica em três blocos
    (nunca embaralhar):

@@ -46,6 +46,9 @@ para responder a essa segunda pergunta.
 | **Sobreajuste** | O modelo decorou o passado e falha no futuro. Sinal típico: vai muito bem na validação e mal no teste. |
 | **Exploratório** | Resultado que já foi influenciado pelo teste. Serve como pista, não como prova. |
 | **Previsão congelada** | Previsão gravada **antes** dos dias acontecerem. É a prova mais honesta que existe. |
+| **Camadas raw / silver / gold** | Três "andares" dos dados. **raw**: cópia fiel do original. **silver**: limpo e validado. **gold**: pronto para os modelos (com déficit, dia da semana, festivo). |
+| **pandera** | Biblioteca que confere os dados contra regras (tipo, faixa, sem vazio). Se algo estiver fora, o programa para e diz qual coluna. |
+| **DVC** | "Git para dados": guarda o carimbo (hash) de cada camada e só refaz uma etapa se a entrada mudou. `uv run dvc repro` roda tudo. |
 | **MLflow** | Ferramenta para registrar experimentos e modelos. Ainda não usamos (etapa 4 do plano). |
 
 ---
@@ -147,6 +150,9 @@ Legenda de importância: ★★★ essencial (o projeto quebra sem ele), ★★ 
 | `config/experimento.yaml` | O **painel de controle**: tamanhos 28/7/7, 2.850 kcal, 7.700 kcal/kg, grades de hiperparâmetros, regras de seleção, calendário festivo. Para mudar o estudo, mexa aqui, não no código. | Lido por `config.py` | ★★★ |
 | `src/config.py` | O **porteiro** do YAML: transforma o texto em objetos e **barra valores inválidos** (treino pequeno demais, número negativo...). | Usado por quase todos | ★★★ |
 | `src/dados.py` | A **porta de entrada dos dados**: lê o JSON, confere (dia repetido, buraco, kcal absurda) e calcula déficit e gordura acumulada. | Usado por `selecao.py` e `congelar.py` | ★★★ |
+| `src/esquemas.py` | As **regras de qualidade** (pandera) de cada camada: tipos, faixas (ex.: kcal 0–10.000), sem vazio, dias únicos e em ordem, e na gold confere que déficit e gordura acumulada batem. As faixas ficam no YAML. | Usa `config.py`; usado por `dados.py` e `camadas.py` | ★★★ |
+| `src/camadas.py` | **Fabrica as camadas** raw → silver → gold em `data/` (CSV determinístico) e um `resumo.json`. `uv run python -m src.camadas`. | Usa `dados.py`, `esquemas.py`, `festivos.py`; chamado pelo DVC | ★★ |
+| `dvc.yaml` / `dvc.lock` | A **receita do pipeline** (raw → silver → gold → estudo) e os carimbos de cada resultado. `uv run dvc repro` refaz só o que mudou. `data/` não vai para o Git; só os carimbos. | Chama `camadas.py` e `pipeline.py` | ★★ |
 | `src/festivos.py` | Fabrica a **lista de dias festivos** por regra (feriados + entorno do Natal/Ano Novo + datas suas). | Usa `config.py`; usado por `modelos_ts.py` e `selecao.py` | ★★ |
 
 ### 5.2 O coração do estudo (`src/`)
@@ -273,7 +279,7 @@ reconstrói o site → ao fechar o dia, o dia entra em `backup/dados/diario.json
 | Etapa do `PLANO_SARIMA.md` | Situação |
 |---|---|
 | 1. Estrutura e qualidade (uv, ruff, mypy, pre-commit, config em YAML) | Feita |
-| 2. Dados versionados e validados (DVC, pandera, camadas raw/silver/gold) | A fazer (a validação básica já está em `dados.py`) |
+| 2. Dados versionados e validados (DVC, pandera, camadas raw/silver/gold) | Feita (`esquemas.py`, `camadas.py`, `dvc.yaml`) |
 | 3. Exploração e seleção de modelos (treino, validação, teste, backtesting) | Feita, com uma rodada exploratória e previsões congeladas aguardando os dias |
 | 4. Treino reproduzível com MLflow | A fazer (só depois da confirmação com os dados congelados) |
 | 5. Testes em camadas | Parcial (testes unitários e de integração já existem) |

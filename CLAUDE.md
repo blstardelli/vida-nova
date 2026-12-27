@@ -34,6 +34,8 @@ O plano completo está em `PLANO_SARIMA.md`. Leia-o antes de começar qualquer e
 - Instalar o ambiente: `uv sync`
 - Rodar o pipeline: `uv run python -m src.pipeline`
 - Testes: `uv run pytest`
+- Camadas de dados: `uv run python -m src.camadas` (raw → silver → gold em `data/`, fora do Git)
+- Pipeline versionado: `uv run dvc repro` (refaz só o que mudou) e `uv run dvc status`
 - MLflow UI: `uv run mlflow ui --backend-store-uri sqlite:///mlflow.db`
 
 ## Escopo

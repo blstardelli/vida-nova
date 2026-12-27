@@ -25,5 +25,18 @@
    "regressao_calendario_festivo",
    "sarimax_cal_000"
   ]
+ },
+ {
+  "data": "2026-12-27",
+  "teste": [
+   "2026-12-20",
+   "2026-12-26"
+  ],
+  "config": "f34d77143979",
+  "finalistas": [
+   "sarimax_fest_000",
+   "sarimax_cal_100",
+   "regressao_calendario"
+  ]
  }
 ]

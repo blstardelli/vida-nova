@@ -129,3 +129,25 @@ def test_reexecutar_a_mesma_config_no_mesmo_dia_nao_conta_como_nova_consulta(
     assert registrar_consulta(res2, cfg_semanal, tmp_path, "2026-12-27") == 0
     historico = json.loads((tmp_path / "consultas_ao_teste.json").read_text(encoding="utf-8"))
     assert len(historico) == 1
+
+
+def test_janela_que_anda_continua_contaminada(cfg_semanal: Config, tmp_path: Path) -> None:
+    """Se o novo teste tem ao menos um dia já visto, ele conta como reutilizado."""
+    arquivo = tmp_path / "consultas_ao_teste.json"
+    arquivo.write_text(
+        json.dumps([{"data": "2026-01-01", "teste": ["2026-02-05", "2026-02-11"], "config": "x"}]),
+        encoding="utf-8",
+    )
+    res = executar(cfg_semanal)
+    p = res.periodo["teste"]  # dias 43 a 49 da série (2026-02-13 a 2026-02-19)
+    arquivo.write_text(
+        json.dumps([{"data": "2026-01-01", "teste": [p[0], "2026-03-01"], "config": "x"}]),
+        encoding="utf-8",
+    )
+    assert registrar_consulta(res, cfg_semanal, tmp_path, "2026-12-27") == 1
+    arquivo.write_text(
+        json.dumps([{"data": "2026-01-01", "teste": ["2025-01-01", "2025-01-07"], "config": "x"}]),
+        encoding="utf-8",
+    )
+    res2 = executar(cfg_semanal)
+    assert registrar_consulta(res2, cfg_semanal, tmp_path, "2026-12-28") == 0

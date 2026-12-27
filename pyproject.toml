@@ -12,9 +12,11 @@ version = "0.1.0"
 description = "Previsão de déficit calórico e gordura perdida com séries temporais (projeto de estudo)"
 requires-python = ">=3.11,<3.12"
 dependencies = [
+    "dvc>=3.68.0",
     "holidays>=0.111",
     "numpy",
     "pandas",
+    "pandera>=0.37.1",
     "pydantic>=2",
     "pyyaml",
     "statsmodels",

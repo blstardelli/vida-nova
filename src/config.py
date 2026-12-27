@@ -23,10 +23,35 @@ MIN_TREINO = 14
 MIN_BLOCO = 3
 
 
+class Faixas(BaseModel):
+    """Limites plausíveis por coluna, usados na validação da camada silver."""
+
+    kcal: tuple[float, float] = (0.0, 10000.0)
+    proteina: tuple[float, float] = (0.0, 1000.0)
+    carbo: tuple[float, float] = (0.0, 2000.0)
+    gordura: tuple[float, float] = (0.0, 1000.0)
+    fibra: tuple[float, float] = (0.0, 300.0)
+
+    @model_validator(mode="after")
+    def _ordem(self) -> Faixas:
+        for nome, (minimo, maximo) in self.model_dump().items():
+            if minimo > maximo:
+                raise ValueError(f"faixa invertida em {nome}")
+        return self
+
+
+class Camadas(BaseModel):
+    raw: Path = Path("data/raw")
+    silver: Path = Path("data/silver")
+    gold: Path = Path("data/gold")
+
+
 class Dados(BaseModel):
     arquivo: Path
     gasto_diario_kcal: float = Field(gt=0)
     kcal_por_kg: float = Field(gt=0)
+    faixas: Faixas = Faixas()
+    camadas: Camadas = Camadas()
 
 
 class Divisao(BaseModel):
@@ -99,4 +124,8 @@ def carregar_config(caminho: Path = CONFIG_PADRAO) -> Config:
     cfg = Config.model_validate(bruto)
     if not cfg.dados.arquivo.is_absolute():
         cfg.dados.arquivo = RAIZ / cfg.dados.arquivo
+    for nome in ("raw", "silver", "gold"):
+        pasta: Path = getattr(cfg.dados.camadas, nome)
+        if not pasta.is_absolute():
+            setattr(cfg.dados.camadas, nome, RAIZ / pasta)
     return cfg
