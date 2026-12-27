@@ -32,13 +32,16 @@ O foco é a engenharia ao redor do modelo, não o SARIMA em si.
 3. **Exploração e seleção de modelos (antes do MLflow)**: script em `experimentos/` que
    compara vários modelos de séries temporais com divisão cronológica em três blocos
    (nunca embaralhar):
-   - **Treino** (~60%, os primeiros ~28 dias): ajuste dos parâmetros de cada modelo.
-   - **Validação** (~20%, ~9 dias seguintes): escolha de ordens e hiperparâmetros
-     (ex.: p, d, q do ARIMA) e ranking dos modelos, por backtesting em janela expansiva
-     (a origem avança dia a dia, o modelo é reajustado e prevê 1 a 7 dias à frente).
-   - **Teste** (~20%, os últimos ~9 dias): bloco intocado, usado **uma única vez**, só
-     com os 2 ou 3 finalistas, para a nota final. Se o teste for consultado para ajustar
-     algo, ele deixa de ser teste.
+   - **Treino inicial** (mínimo de ~21 dias): o modelo nunca é ajustado com menos que isso.
+   - **Validação por backtesting em janela expansiva** (dias ~22 a ~38): a origem avança
+     dia a dia, o treino cresce junto (os dados passados são reaproveitados, nada fica
+     parado), o modelo é reajustado e prevê 1 a 7 dias à frente. Serve para escolher
+     ordens e hiperparâmetros (ex.: p, d, q do ARIMA) e ranquear os modelos.
+   - **Teste** (só os últimos ~7 dias): bloco intocado, usado **uma única vez**, só com os
+     2 ou 3 finalistas, para a nota final. Se o teste for consultado para ajustar algo,
+     ele deixa de ser teste.
+   Ao escolher o campeão, o modelo final é reajustado com **todos** os dados disponíveis,
+   inclusive os do teste (a nota do teste vale para a escolha, o modelo de produção usa tudo).
    Regras anti-vazamento: sem informação do futuro nas variáveis (só dados até o dia
    anterior), normalizações ajustadas só no treino, nenhum ajuste de modelo com dados de
    validação ou teste. Métricas: MAE, RMSE e MASE (contra o naive), com comparação ao
@@ -51,7 +54,7 @@ O foco é a engenharia ao redor do modelo, não o SARIMA em si.
    Alvos testados: déficit diário (kcal) e, a partir dele, a gordura acumulada (kg).
    Critério: só entram na etapa 4 os que superarem o baseline com folga na validação
    **e** no teste, com diagnóstico de resíduos (autocorrelação, normalidade). Resultado
-   documentado em `experimentos/RESULTADOS.md`. Com ~45 dias os blocos são curtos:
+   documentado em `experimentos/RESULTADOS.md`. Com ~45 dias os blocos são curtos (45 é o total de dias, não o treino):
    reportar intervalos de erro com cautela e, se houver mais dados no futuro, repetir a
    avaliação (backtesting contínuo).
 4. **Treino reproduzível e rastreado**: seeds fixas, PySpark local para o tratamento,
