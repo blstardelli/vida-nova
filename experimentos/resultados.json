@@ -1,0 +1,527 @@
+{
+ "tamanhos": {
+  "treino": 28,
+  "validacao": 7,
+  "teste": 7
+ },
+ "periodo": {
+  "treino": [
+   "2026-11-14",
+   "2026-12-11"
+  ],
+  "validacao": [
+   "2026-12-12",
+   "2026-12-18"
+  ],
+  "teste": [
+   "2026-12-19",
+   "2026-12-25"
+  ]
+ },
+ "validacao": [
+  {
+   "modelo": "sarimax_cal_000",
+   "familia": "sarimax_calendario",
+   "falhou": false,
+   "mae": 206.3575,
+   "rmse": 343.7469,
+   "mase": 0.4773,
+   "n": 28.0
+  },
+  {
+   "modelo": "regressao_calendario",
+   "familia": "calendario",
+   "falhou": false,
+   "mae": 206.4018,
+   "rmse": 343.8008,
+   "mase": 0.4774,
+   "n": 28.0
+  },
+  {
+   "modelo": "ets_hw",
+   "familia": "ets",
+   "falhou": false,
+   "mae": 206.4022,
+   "rmse": 343.8008,
+   "mase": 0.4774,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarimax_cal_100",
+   "familia": "sarimax_calendario",
+   "falhou": false,
+   "mae": 208.1208,
+   "rmse": 342.4202,
+   "mase": 0.4813,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarimax_cal_001",
+   "familia": "sarimax_calendario",
+   "falhou": false,
+   "mae": 208.1887,
+   "rmse": 343.5255,
+   "mase": 0.4815,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_112",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 211.8504,
+   "rmse": 292.6633,
+   "mase": 0.49,
+   "n": 28.0
+  },
+  {
+   "modelo": "media_14d",
+   "familia": "media_movel",
+   "falhou": false,
+   "mae": 215.1097,
+   "rmse": 291.5896,
+   "mase": 0.4975,
+   "n": 28.0
+  },
+  {
+   "modelo": "ets_holt",
+   "familia": "ets",
+   "falhou": false,
+   "mae": 218.1984,
+   "rmse": 291.1297,
+   "mase": 0.5047,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_212",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 219.7617,
+   "rmse": 297.9687,
+   "mase": 0.5083,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_102",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 230.6085,
+   "rmse": 301.5682,
+   "mase": 0.5334,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_011",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 240.5216,
+   "rmse": 321.4284,
+   "mase": 0.5563,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_201",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 241.4312,
+   "rmse": 331.8529,
+   "mase": 0.5584,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_200",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 241.7131,
+   "rmse": 328.8813,
+   "mase": 0.559,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_001",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 242.5091,
+   "rmse": 331.4026,
+   "mase": 0.5609,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_100",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 242.7176,
+   "rmse": 331.2827,
+   "mase": 0.5614,
+   "n": 28.0
+  },
+  {
+   "modelo": "ets_ses",
+   "familia": "ets",
+   "falhou": false,
+   "mae": 242.9591,
+   "rmse": 330.8298,
+   "mase": 0.5619,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_000",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 242.9592,
+   "rmse": 330.8299,
+   "mase": 0.5619,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_101",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 243.1638,
+   "rmse": 331.8864,
+   "mase": 0.5624,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_012",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 243.1745,
+   "rmse": 324.963,
+   "mase": 0.5624,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_111",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 243.3907,
+   "rmse": 325.0753,
+   "mase": 0.5629,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_211",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 243.5246,
+   "rmse": 324.4246,
+   "mase": 0.5632,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_002",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 244.5363,
+   "rmse": 332.9982,
+   "mase": 0.5656,
+   "n": 28.0
+  },
+  {
+   "modelo": "media_5d",
+   "familia": "media_movel",
+   "falhou": false,
+   "mae": 244.8429,
+   "rmse": 324.8772,
+   "mase": 0.5663,
+   "n": 28.0
+  },
+  {
+   "modelo": "theta",
+   "familia": "theta",
+   "falhou": false,
+   "mae": 252.3516,
+   "rmse": 330.9525,
+   "mase": 0.5836,
+   "n": 28.0
+  },
+  {
+   "modelo": "media_10d",
+   "familia": "media_movel",
+   "falhou": false,
+   "mae": 255.4,
+   "rmse": 344.2483,
+   "mase": 0.5907,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarima_101x101s7",
+   "familia": "sarima",
+   "falhou": false,
+   "mae": 259.0008,
+   "rmse": 317.571,
+   "mase": 0.599,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_202",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 259.1412,
+   "rmse": 331.6733,
+   "mase": 0.5994,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarima_101x100s7",
+   "familia": "sarima",
+   "falhou": false,
+   "mae": 265.0699,
+   "rmse": 325.5208,
+   "mase": 0.6131,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarimax_cal_101",
+   "familia": "sarimax_calendario",
+   "falhou": false,
+   "mae": 265.2583,
+   "rmse": 345.4621,
+   "mase": 0.6135,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarima_100x100s7",
+   "familia": "sarima",
+   "falhou": false,
+   "mae": 266.1949,
+   "rmse": 327.3349,
+   "mase": 0.6157,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarima_001x100s7",
+   "familia": "sarima",
+   "falhou": false,
+   "mae": 266.3907,
+   "rmse": 329.6224,
+   "mase": 0.6161,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarima_000x100s7",
+   "familia": "sarima",
+   "falhou": false,
+   "mae": 270.9419,
+   "rmse": 340.869,
+   "mase": 0.6266,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarima_100x101s7",
+   "familia": "sarima",
+   "falhou": false,
+   "mae": 274.2642,
+   "rmse": 330.0861,
+   "mase": 0.6343,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarima_001x101s7",
+   "familia": "sarima",
+   "falhou": false,
+   "mae": 274.4694,
+   "rmse": 330.4828,
+   "mase": 0.6348,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarima_100x001s7",
+   "familia": "sarima",
+   "falhou": false,
+   "mae": 277.171,
+   "rmse": 331.1095,
+   "mase": 0.641,
+   "n": 28.0
+  },
+  {
+   "modelo": "media_7d",
+   "familia": "baseline",
+   "falhou": false,
+   "mae": 277.4643,
+   "rmse": 360.5864,
+   "mase": 0.6417,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarima_001x001s7",
+   "familia": "sarima",
+   "falhou": false,
+   "mae": 278.2258,
+   "rmse": 333.0085,
+   "mase": 0.6435,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarima_000x001s7",
+   "familia": "sarima",
+   "falhou": false,
+   "mae": 278.3267,
+   "rmse": 334.312,
+   "mase": 0.6437,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarima_101x001s7",
+   "familia": "sarima",
+   "falhou": false,
+   "mae": 278.9601,
+   "rmse": 334.4473,
+   "mase": 0.6452,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarima_000x101s7",
+   "familia": "sarima",
+   "falhou": false,
+   "mae": 284.438,
+   "rmse": 338.6677,
+   "mase": 0.6579,
+   "n": 28.0
+  },
+  {
+   "modelo": "media_3d",
+   "familia": "media_movel",
+   "falhou": false,
+   "mae": 309.3571,
+   "rmse": 381.4878,
+   "mase": 0.7155,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_210",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 340.7399,
+   "rmse": 415.4364,
+   "mase": 0.7881,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_110",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 365.9258,
+   "rmse": 437.3599,
+   "mase": 0.8463,
+   "n": 28.0
+  },
+  {
+   "modelo": "naive",
+   "familia": "baseline",
+   "falhou": false,
+   "mae": 405.8214,
+   "rmse": 480.2832,
+   "mase": 0.9386,
+   "n": 28.0
+  },
+  {
+   "modelo": "arima_010",
+   "familia": "arima",
+   "falhou": false,
+   "mae": 405.8214,
+   "rmse": 480.2832,
+   "mase": 0.9386,
+   "n": 28.0
+  },
+  {
+   "modelo": "naive_sazonal_7",
+   "familia": "baseline",
+   "falhou": false,
+   "mae": 419.4286,
+   "rmse": 531.3516,
+   "mase": 0.9701,
+   "n": 28.0
+  }
+ ],
+ "teste": [
+  {
+   "modelo": "media_7d",
+   "falhou": false,
+   "mae": 770.1224,
+   "rmse": 1085.9332,
+   "mase": 1.7812,
+   "n": 28.0
+  },
+  {
+   "modelo": "sarimax_cal_000",
+   "falhou": false,
+   "mae": 766.8181,
+   "rmse": 1145.729,
+   "mase": 1.7735,
+   "n": 28.0
+  },
+  {
+   "modelo": "regressao_calendario",
+   "falhou": false,
+   "mae": 766.8,
+   "rmse": 1145.7165,
+   "mase": 1.7735,
+   "n": 28.0
+  },
+  {
+   "modelo": "ets_hw",
+   "falhou": false,
+   "mae": 785.9421,
+   "rmse": 1154.9157,
+   "mase": 1.8178,
+   "n": 28.0
+  }
+ ],
+ "gordura_acumulada_kg": [
+  {
+   "bloco": "validacao",
+   "modelo": "media_7d",
+   "mae_kg": 0.1141
+  },
+  {
+   "bloco": "validacao",
+   "modelo": "sarimax_cal_000",
+   "mae_kg": 0.09
+  },
+  {
+   "bloco": "validacao",
+   "modelo": "regressao_calendario",
+   "mae_kg": 0.09
+  },
+  {
+   "bloco": "validacao",
+   "modelo": "ets_hw",
+   "mae_kg": 0.09
+  },
+  {
+   "bloco": "teste",
+   "modelo": "media_7d",
+   "mae_kg": 0.2287
+  },
+  {
+   "bloco": "teste",
+   "modelo": "sarimax_cal_000",
+   "mae_kg": 0.2072
+  },
+  {
+   "bloco": "teste",
+   "modelo": "regressao_calendario",
+   "mae_kg": 0.2073
+  },
+  {
+   "bloco": "teste",
+   "modelo": "ets_hw",
+   "mae_kg": 0.2097
+  }
+ ],
+ "veredito": {
+  "alvo": "deficit",
+  "baseline": "media_7d",
+  "mae_baseline_validacao": 277.4642857142857,
+  "mae_baseline_teste": 770.122448979592,
+  "folga_minima_pct": 5.0,
+  "finalistas": [
+   "sarimax_cal_000",
+   "regressao_calendario",
+   "ets_hw"
+  ],
+  "aprovados_para_mlflow": [],
+  "conclusao": "nenhum finalista manteve a vantagem sobre o baseline no teste"
+ }
+}

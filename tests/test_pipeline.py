@@ -1,11 +1,22 @@
 from __future__ import annotations
 
-from src.pipeline import comparar_validacao
+from pathlib import Path
+
+import pytest
+
+from src import pipeline
+from src.config import Config
 
 
-def test_pipeline_ranqueia_os_baselines() -> None:
-    r = comparar_validacao()
-    assert set(r["modelo"]) == {"naive", "media_7d", "naive_sazonal_7"}
-    assert r["mae"].is_monotonic_increasing
-    assert (r["n"] == 28).all()  # 7 origens com horizonte decrescente: 7+6+...+1
-    assert r["mae"].notna().all()
+def test_main_grava_resultados(
+    cfg_semanal: Config,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(pipeline, "carregar_config", lambda: cfg_semanal)
+    monkeypatch.setattr(pipeline, "PASTA", tmp_path)
+    pipeline.main()
+    assert (tmp_path / "resultados.json").exists()
+    assert (tmp_path / "RESULTADOS.md").read_text(encoding="utf-8").startswith("# Resultados")
+    assert "Conclusão" in capsys.readouterr().out

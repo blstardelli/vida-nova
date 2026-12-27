@@ -37,10 +37,38 @@ class Backtesting(BaseModel):
         return self
 
 
+class Selecao(BaseModel):
+    finalistas: int = Field(ge=1, le=5)
+    folga_minima_pct: float = Field(ge=0, lt=100)
+    baseline: str
+
+
+class GradeArima(BaseModel):
+    p: list[int]
+    d: list[int]
+    q: list[int]
+
+
+class GradeSarima(GradeArima):
+    P: list[int]  # noqa: N815
+    D: list[int]  # noqa: N815
+    Q: list[int]  # noqa: N815
+    s: int = Field(ge=2)
+
+
+class Grades(BaseModel):
+    arima: GradeArima
+    sarima: GradeSarima
+    sarimax_calendario: GradeArima
+    media_movel_janelas: list[int]
+
+
 class Config(BaseModel):
     dados: Dados
     divisao: Divisao
     backtesting: Backtesting
+    selecao: Selecao
+    grades: Grades
 
     @model_validator(mode="after")
     def _coerente(self) -> Config:

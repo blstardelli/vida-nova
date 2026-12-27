@@ -76,6 +76,13 @@ def _base() -> dict[str, object]:
         "dados": {"arquivo": "x.json", "gasto_diario_kcal": 2850, "kcal_por_kg": 7700},
         "divisao": {"modo": "fixo", "treino_dias": 28, "validacao_dias": 7, "teste_dias": 7},
         "backtesting": {"horizonte_max_dias": 7, "semente": 1},
+        "selecao": {"finalistas": 3, "folga_minima_pct": 5, "baseline": "media_7d"},
+        "grades": {
+            "arima": {"p": [0], "d": [0], "q": [0]},
+            "sarima": {"p": [0], "d": [0], "q": [0], "P": [1], "D": [0], "Q": [0], "s": 7},
+            "sarimax_calendario": {"p": [0], "d": [0], "q": [0]},
+            "media_movel_janelas": [3],
+        },
     }
 
 
