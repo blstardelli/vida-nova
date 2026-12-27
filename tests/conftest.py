@@ -1,3 +1,12 @@
+"""Apoio dos testes: cria dados de mentira e a configuração usada por vários testes.
+
+O QUE FAZ: gera um histórico sintético com padrão semanal forte e pouco ruído (a `fixture`
+`cfg_semanal`), para que os testes saibam de antemão qual modelo deveria vencer.
+POR QUE IMPORTA: testar com dados reais seria instável (eles mudam todo dia). Com dados de
+mentira, o resultado correto é conhecido e o teste pode afirmar.
+QUEM USA: os outros arquivos de teste. DE QUEM DEPENDE: src/config.py.
+"""
+
 from __future__ import annotations
 
 import json

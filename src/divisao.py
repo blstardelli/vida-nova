@@ -1,4 +1,12 @@
-"""Divisão cronológica treino / validação / teste (nunca embaralhada)."""
+"""Divisão: separa os dias em treino, validação e teste, sempre em ordem cronológica.
+
+O QUE FAZ: pega os dias mais recentes (42 por padrão) e corta em três blocos seguidos:
+treino (28), validação (7) e teste (7). Também tem a regra de crescimento 4:1:1 (modo "auto"),
+para quando houver mais dados.
+POR QUE IMPORTA: embaralhar os dias deixaria o modelo "espiar o futuro" e daria notas
+falsamente boas. A ordem cronológica é a base de toda avaliação honesta.
+QUEM USA: selecao.py. DE QUEM DEPENDE: config.py (os tamanhos vêm do YAML).
+"""
 
 from __future__ import annotations
 

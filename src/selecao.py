@@ -1,4 +1,15 @@
-"""Seleção de modelos: ranking na validação, finalistas e nota única no teste."""
+"""Seleção: o "juiz" do estudo. Ranqueia, escolhe finalistas e abre o teste uma única vez.
+
+O QUE FAZ, NA ORDEM:
+  1. testa todos os candidatos na validação (backtesting) e monta o ranking por MAE;
+  2. escolhe os finalistas: precisam ganhar do baseline com folga, 1 por família, sem cópias;
+  3. só então abre o teste, uma vez, com os finalistas e o baseline (uma trava recusa a 2ª);
+  4. converte o erro do déficit em erro de gordura acumulada (kg);
+  5. gera o relatório e anota no caderno que o teste foi consultado (resultado "exploratório"
+     se o mesmo período já foi usado antes).
+POR QUE IMPORTA: concentra as regras que protegem o estudo contra autoengano.
+QUEM USA: pipeline.py. DE QUEM DEPENDE: dados, divisao, festivos, modelos_ts, backtesting, config.
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,13 @@
-"""Modelos de previsão. Todos seguem a mesma interface: recebem só o passado."""
+"""Modelos simples: define o que é "um modelo" e traz os baselines (as réguas de comparação).
+
+O QUE FAZ: (1) descreve a interface que todo modelo deve ter: receber SÓ o passado e devolver a
+previsão (`prever(historico, horizonte)`); (2) implementa os três baselines: repetir o último
+valor (naive), média dos últimos N dias (a de 7 dias é o baseline oficial) e repetir o mesmo dia
+da semana anterior (naive sazonal).
+POR QUE IMPORTA: modelo complicado que não ganha de um baseline não vale a pena. Além disso, a
+interface única permite adicionar qualquer modelo novo sem mexer no resto do fluxo.
+QUEM USA: backtesting.py e modelos_ts.py. DE QUEM DEPENDE: de nada do projeto.
+"""
 
 from __future__ import annotations
 

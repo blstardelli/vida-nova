@@ -1,4 +1,11 @@
-"""Calendário festivo definido por regra (feriados + entorno de Natal/Ano Novo + datas extras)."""
+"""Festivos: monta a lista de dias festivos por regra, conhecida com antecedência.
+
+O QUE FAZ: devolve o conjunto de datas festivas a partir do YAML: feriados nacionais (biblioteca
+`holidays`), véspera e dia seguinte do Natal e do Ano Novo, e as datas extras que você escrever.
+POR QUE IMPORTA: dias festivos fogem do padrão semanal (ex.: o Natal). Como a lista é definida por
+regra, e não olhando o resultado, usá-la nos modelos não é vazamento de dados.
+QUEM USA: modelos_ts.py, selecao.py e congelar.py. DE QUEM DEPENDE: config.py.
+"""
 
 from __future__ import annotations
 

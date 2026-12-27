@@ -1,3 +1,11 @@
+# =============================================================================
+# pyproject.toml: a FICHA TÉCNICA do projeto Python.
+#
+# O QUE É: nome, versão do Python (3.11), bibliotecas que o projeto usa (pandas, statsmodels...)
+#          e as regras das ferramentas de qualidade (ruff, mypy, pytest).
+# QUEM LÊ: o uv (`uv sync` instala tudo o que está listado aqui; o uv.lock fixa as versões).
+# COMO USAR: para adicionar uma biblioteca, rode `uv add <pacote>` em vez de editar à mão.
+# =============================================================================
 [project]
 name = "vida-nova-series"
 version = "0.1.0"

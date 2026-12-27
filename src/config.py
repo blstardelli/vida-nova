@@ -1,4 +1,12 @@
-"""Configuração do experimento, lida de YAML e validada com pydantic."""
+"""Configuração do estudo: lê o YAML e barra valores inválidos.
+
+O QUE FAZ: transforma o arquivo `config/experimento.yaml` em objetos Python (via pydantic) e
+confere se os valores fazem sentido (treino pequeno demais, número negativo, horizonte maior
+que a validação...). Se algo estiver errado, o programa para aqui, com uma mensagem clara.
+POR QUE IMPORTA: é o que mantém números como 28/7/7, 2.850 kcal e 7.700 kcal/kg fora do código.
+Para mudar o estudo você edita o YAML, não este arquivo.
+QUEM USA: quase todos os arquivos de `src/`. DE QUEM DEPENDE: só do YAML.
+"""
 
 from __future__ import annotations
 

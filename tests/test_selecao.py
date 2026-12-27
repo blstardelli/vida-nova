@@ -1,3 +1,12 @@
+"""Testes da seleção de modelos.
+
+O QUE GARANTE: o teste só abre uma vez; a gordura acumulada em kg é calculada corretamente; em dados
+com padrão semanal o modelo de calendário vence o baseline; os períodos não se sobrepõem; TROCAR OS
+VALORES DO TESTE NÃO MUDA A VALIDAÇÃO NEM OS FINALISTAS; sem padrão nos dados, ninguém é aprovado;
+e o relatório é gerado.
+PROTEGE: src/selecao.py.
+"""
+
 from __future__ import annotations
 
 from pathlib import Path

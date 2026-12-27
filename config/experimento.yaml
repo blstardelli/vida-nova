@@ -1,3 +1,13 @@
+# =============================================================================
+# config/experimento.yaml: o PAINEL DE CONTROLE do estudo de séries temporais.
+#
+# O QUE É: todos os números e regras do estudo ficam aqui, e nenhum fica fixo no código.
+# QUEM LÊ: src/config.py (que confere se os valores fazem sentido).
+# COMO USAR: para mudar o estudo, edite este arquivo e rode `uv run python -m src.pipeline`.
+# SEÇÕES: dados (fonte e fórmulas) | divisao (treino/validação/teste) | backtesting |
+#         selecao (regras para escolher finalistas) | grades (variações de cada modelo) |
+#         calendario_festivo (dias atípicos, definidos por regra).
+# =============================================================================
 # Configuração do estudo de modelos de séries temporais (nada disso fica fixo no código).
 dados:
   arquivo: backup/dados/diario.json

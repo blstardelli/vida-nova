@@ -1,4 +1,12 @@
-"""Backtesting em janela expansiva e métricas (MAE, RMSE, MASE)."""
+"""Backtesting: simula o passado como se fosse o futuro e mede o erro dos modelos.
+
+O QUE FAZ: para cada dia de um bloco (a "origem"), ajusta o modelo só com os dias anteriores,
+prevê até 7 dias à frente e compara com o que realmente aconteceu. O treino cresce a cada dia
+(janela expansiva) e a avaliação nunca passa do fim do bloco. Também calcula MAE, RMSE e MASE.
+POR QUE IMPORTA: é a parte que garante que o modelo não vê o futuro. Há testes automáticos
+provando que mudar os dias futuros não altera a previsão feita antes deles.
+QUEM USA: selecao.py. DE QUEM DEPENDE: modelos.py (só a interface).
+"""
 
 from __future__ import annotations
 

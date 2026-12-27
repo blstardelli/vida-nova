@@ -1,3 +1,12 @@
+"""Testes do calendário festivo, do modelo de regimes e das previsões congeladas.
+
+O QUE GARANTE: o calendário segue a regra (feriados, entorno do Natal e Ano Novo, datas extras);
+a regressão festiva aprende o efeito de uma festa; o modelo de regimes devolve previsão válida;
+consulta repetida ao teste vira "exploratório"; previsão congelada não é reescrita e é avaliada
+só nos dias que já têm dado real.
+PROTEGE: src/festivos.py, src/modelos_ts.py (parte festiva), src/selecao.py e src/congelar.py.
+"""
+
 from __future__ import annotations
 
 import datetime as dt

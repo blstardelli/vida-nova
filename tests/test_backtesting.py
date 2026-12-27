@@ -1,3 +1,11 @@
+"""Testes do backtesting e dos baselines (os testes mais importantes do projeto).
+
+O QUE GARANTE: os baselines calculam o que dizem; o treino cresce a cada origem; a avaliação nunca
+passa do fim do bloco; MUDAR O FUTURO NÃO ALTERA A PREVISÃO feita antes dele (prova de que não há
+vazamento); e as métricas (MAE, RMSE, MASE) batem com contas feitas à mão.
+PROTEGE: src/backtesting.py e src/modelos.py.
+"""
+
 from __future__ import annotations
 
 import numpy as np

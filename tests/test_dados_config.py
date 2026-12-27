@@ -1,3 +1,11 @@
+"""Testes de dados e configuração: dado ruim e YAML inválido precisam ser recusados.
+
+O QUE GARANTE: o cálculo de déficit e de gordura acumulada; a ordenação por data; a recusa de dia
+repetido, dia faltando, coluna ausente, kcal absurda e histórico vazio; e a validação do YAML
+(treino pequeno, horizonte maior que a validação, valor negativo).
+PROTEGE: src/dados.py e src/config.py.
+"""
+
 from __future__ import annotations
 
 import json

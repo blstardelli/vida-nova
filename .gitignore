@@ -1,3 +1,5 @@
+# .gitignore: lista do que NÃO vai para o GitHub (ambiente virtual, caches, resultados do MLflow,
+# arquivos .pkl). O repositório é público, então nada pesado ou sensível deve entrar.
 __pycache__/
 .pytest_cache/
 

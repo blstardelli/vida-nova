@@ -1,3 +1,11 @@
+# =============================================================================
+# publicar.yml: robô do GitHub (Actions) que reconstrói o site sozinho.
+#
+# QUANDO RODA: a cada mudança em backup/open_day.json (lançamento de refeição), no pedido de
+#              fechar o dia (backup/fechar.flag) ou em mudanças no código do agente.
+# O QUE FAZ: roda os testes (Python e JS); se passarem, reconstrói o index.html e o envia ao
+#            repositório. Se algum teste falhar, nada é publicado.
+# =============================================================================
 name: Publicar site
 
 on:

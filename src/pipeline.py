@@ -1,7 +1,12 @@
-"""Pipeline da etapa 3: ranking na validação, finalistas e nota única no teste.
+"""Pipeline: o "botão de ligar" da etapa 3.
+
+O QUE FAZ: roda o estudo inteiro chamando selecao.py e grava os resultados em `experimentos/`:
+RESULTADOS.md (para ler), resultados.json (para máquinas) e consultas_ao_teste.json (o caderno
+que registra cada vez que o teste foi aberto).
+POR QUE IMPORTA: é o ponto de entrada único; quem quiser refazer o estudo roda só este comando.
+QUEM USA: você, pela linha de comando. DE QUEM DEPENDE: config.py e selecao.py.
 
 Uso: uv run python -m src.pipeline
-Grava experimentos/resultados.json e experimentos/RESULTADOS.md.
 """
 
 from __future__ import annotations

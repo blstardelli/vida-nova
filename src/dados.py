@@ -1,4 +1,13 @@
-"""Carga e validação do histórico diário (backup/dados/diario.json)."""
+"""Dados: carrega o histórico diário e confere se ele está em ordem.
+
+O QUE FAZ: lê `backup/dados/diario.json` (uma linha por dia), recusa dados ruins (dia repetido,
+dia faltando, coluna ausente, kcal fora de 0 a 10.000) e calcula duas colunas novas:
+  deficit         = gasto diário (2.850) − kcal do dia
+  gordura_acum_kg = soma dos déficits ÷ 7.700
+POR QUE IMPORTA: todos os modelos aprendem com esses números; dado errado aqui estraga tudo
+sem avisar. Por isso a conferência fica na porta de entrada.
+QUEM USA: selecao.py e congelar.py. DE QUEM DEPENDE: só do arquivo de dados.
+"""
 
 from __future__ import annotations
 

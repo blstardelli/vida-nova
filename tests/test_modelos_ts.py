@@ -1,3 +1,11 @@
+"""Testes dos modelos de séries temporais e da fábrica de candidatos.
+
+O QUE GARANTE: cada modelo devolve previsão do tamanho certo e sem NaN; os modelos de calendário
+recuperam um padrão semanal conhecido; os nomes dos candidatos são únicos; e a grade do YAML gera
+a quantidade esperada de candidatos.
+PROTEGE: src/modelos_ts.py.
+"""
+
 from __future__ import annotations
 
 import numpy as np

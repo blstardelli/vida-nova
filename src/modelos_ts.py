@@ -1,4 +1,13 @@
-"""Modelos de séries temporais (statsmodels) e geração das grades de candidatos."""
+"""Modelos de séries temporais: os candidatos "de verdade" e a fábrica que monta a lista.
+
+O QUE FAZ: implementa suavização exponencial (ETS), Theta, ARIMA/SARIMA/SARIMAX (statsmodels),
+regressão por dia da semana (com ou sem efeito festivo) e um modelo de regimes (normal x atípico).
+A função `montar_candidatos` combina esses modelos com as grades do YAML e devolve a lista
+completa (cerca de 50 candidatos), cada um com um nome único e uma "família".
+POR QUE IMPORTA: sem testar muitos modelos com a mesma régua, não dá para saber qual serve.
+Todos seguem a interface de modelos.py, então o resto do fluxo não precisa saber qual é qual.
+QUEM USA: selecao.py e congelar.py. DE QUEM DEPENDE: modelos.py, config.py, festivos.py.
+"""
 
 from __future__ import annotations
 

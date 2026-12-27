@@ -1,3 +1,11 @@
+# =============================================================================
+# .pre-commit-config.yaml: o "FISCAL" que roda antes de cada commit.
+#
+# O QUE FAZ: arruma espaços e fim de linha, confere o YAML, barra arquivos grandes, roda o ruff
+#            (estilo), o mypy (tipos) e, antes de cada push, os testes (pytest).
+# POR QUE IMPORTA: impede enviar código quebrado ou bagunçado para o GitHub.
+# COMO USAR: `uv run pre-commit run --all-files` roda tudo à mão.
+# =============================================================================
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0

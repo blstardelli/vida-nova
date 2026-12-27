@@ -1,3 +1,10 @@
+"""Testes da divisão treino/validação/teste.
+
+O QUE GARANTE: a regra de crescimento 4:1:1 (42 -> 28/7/7, 60 -> 40/10/10, 90 -> 60/15/15...),
+que a divisão é cronológica, sem sobreposição, pega os dias mais recentes e recusa histórico curto.
+PROTEGE: src/divisao.py.
+"""
+
 from __future__ import annotations
 
 import pandas as pd

@@ -1,7 +1,13 @@
-"""Roda o estudo em câmera lenta, mostrando o que sai de cada arquivo.
+"""Exemplo didático: roda o estudo em câmera lenta e imprime o que sai de cada etapa.
+
+O QUE FAZ: percorre os mesmos passos do pipeline (config, dados, divisão, festivos, candidatos,
+backtesting de um modelo, ranking e teste), mostrando números reais na tela. Não grava nada.
+POR QUE IMPORTA: serve para você entender o fluxo vendo os dados passarem de um arquivo para outro.
+Acompanha o texto de `docs/PASSO_A_PASSO.md`.
+NOTA: o passo final abre o bloco de teste com a mesma configuração do pipeline, então não traz
+informação nova e NÃO deve ser usado para ajustar modelos.
 
 Uso: uv run python -m exemplos.passo_a_passo
-Não grava nada e NÃO conta como consulta ao teste (só lê e imprime).
 """
 
 from __future__ import annotations

@@ -1,6 +1,11 @@
-"""Previsões congeladas: gravadas ANTES dos dias acontecerem e comparadas depois.
+"""Previsões congeladas: grava a previsão ANTES dos dias acontecerem e confere depois.
 
-É a confirmação de verdade para modelos escolhidos com o teste já usado.
+O QUE FAZ: com os dados fechados até hoje, ajusta os modelos aprovados (e o baseline), grava a
+previsão dos próximos 8 dias em `experimentos/previsoes_congeladas/AAAA-MM-DD.json` (arquivo que
+não pode ser reescrito) e, com a opção `--avaliar`, compara essas previsões com o que aconteceu.
+POR QUE IMPORTA: é a única nota sem viés. O teste normal pode ter orientado a escolha dos modelos;
+uma previsão feita antes dos dados existirem, não.
+QUEM USA: você, pela linha de comando. DE QUEM DEPENDE: config, dados, festivos, modelos_ts.
 
 Uso:
   uv run python -m src.congelar              congela a previsão com os dados disponíveis
