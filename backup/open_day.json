@@ -305,28 +305,28 @@
   },
   {
    "h": 24,
-   "n": "Tablete La Creme Gold Cacau Show",
+   "n": "Chocolate branco com creme caramelizado",
    "q": 50,
    "u": "g",
    "k": 265,
    "p": 3,
-   "c": 29,
+   "c": 30,
    "g": 15,
-   "f": 0.5,
+   "f": 0,
    "pr": [
     50,
     265,
     3,
     15,
-    0.5
+    0
    ],
    "est": true,
    "por100": {
     "kcal": 530,
     "p": 6,
-    "c": 58,
+    "c": 60,
     "g": 30,
-    "f": 1
+    "f": 0
    }
   }
  ],
