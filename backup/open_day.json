@@ -74,6 +74,27 @@
     14.6,
     0
    ]
+  },
+  {
+   "h": 17,
+   "n": "Neston (preparado com leite)",
+   "q": 180,
+   "u": "ml",
+   "k": 135,
+   "p": 6.3,
+   "c": 18,
+   "g": 4.5,
+   "f": 1.8,
+   "pr": null,
+   "est": true,
+   "por100": {
+    "kcal": 75,
+    "p": 3.5,
+    "c": 10,
+    "g": 2.5,
+    "f": 1,
+    "liquido": true
+   }
   }
  ],
  "inicio": "12:21",
