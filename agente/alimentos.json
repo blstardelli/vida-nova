@@ -555,6 +555,39 @@
    "obs": "estimado, sem molho",
    "ff": 2.04,
    "ig": 50
+  },
+  "Batata frita grande BK": {
+   "kcal": 367,
+   "p": 3.8,
+   "c": 46.7,
+   "g": 17.5,
+   "f": 4.2,
+   "unidade_g": 120,
+   "ff": 1.48,
+   "ig": 70,
+   "obs": "estimado (cardápio BK); IG aproximado"
+  },
+  "Whopper": {
+   "kcal": 244,
+   "p": 10.4,
+   "c": 18.1,
+   "g": 14.8,
+   "f": 0.9,
+   "unidade_g": 270,
+   "ff": 2.0,
+   "ig": 60,
+   "obs": "estimado (cardápio BK); IG aproximado"
+  },
+  "Whopper Jr": {
+   "kcal": 246,
+   "p": 11.2,
+   "c": 23.1,
+   "g": 11.9,
+   "f": 1.5,
+   "unidade_g": 134,
+   "ff": 2.05,
+   "ig": 60,
+   "obs": "estimado (cardápio BK); IG aproximado"
   }
  }
 }
