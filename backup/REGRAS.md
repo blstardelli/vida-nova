@@ -46,3 +46,5 @@ Dados fechados: 11/11 a 25/12. Dia aberto: ver `open_day.json` (26/12, sem regis
 - Site (02/12/2026): filtro de mês (padrão = mês vigente), datas na vertical nos gráficos e barras de kcal/saldo clicáveis como filtro de dias (botão 'Limpar dias').
 
 - Combo whey a partir de 18/12/2026: 30 g de whey Black Skull 100% HD Cookies & Cream (111 kcal, P20,3 C6,1 G0,6; fonte FatSecret) + 150 ml de leite (89 kcal, P5 C7,5 G4,7) = 200 kcal (P25,3 C13,6 G5,3). No prato do FF entra só a parte do whey (30 g, 111 kcal, P20,3, G0,6). Combos de dias anteriores seguem com 212 kcal.
+
+- Lançamento por fora da página (desde 01/01/2027, a pedido, enquanto a página teve defeito): a cada lançamento feito no chat, mostrar ao final a tabela dos itens lançados (item, quantidade, kcal), com o total do dia e o que falta para a meta, avisando o que foi estimado. Itens estimados ganham FF e IG na tabela do site (`site_template.html`, FFA/IGA) e em `agente/alimentos.json`.
